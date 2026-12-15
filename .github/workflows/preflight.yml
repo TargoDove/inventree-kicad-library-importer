@@ -1,0 +1,36 @@
+name: Pre-publication history check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preflight.yml']
+permissions:
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check previous workflow logs without printing log data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import io, os, re, subprocess, zipfile
+          patterns = {
+              'credentials': rb'github_pat_[A-Za-z0-9_]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|pypi-[A-Za-z0-9_-]{45,}|AKIA[A-Z0-9]{16}|-----BEGIN [A-Z ]*PRIVATE KEY',
+              'local paths': rb'(?i)[a-z]:[\\/]users[\\/]|192[.]168[.]|OneDrive - ',
+              'unmasked credentials': rb'(?i)(?:password|api_key|secret_key)=[^ *$]{6,}|https://[^/ *]+:[^/ *]+@',
+          }
+          hits = []
+          for run in (49537990587, 49538769506, 49546423058, 49546424378):
+              data = subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{run}/logs'])
+              with zipfile.ZipFile(io.BytesIO(data)) as logs:
+                  assert logs.namelist()
+                  for file in logs.namelist():
+                      content = logs.read(file)
+                      for label, pattern in patterns.items():
+                          if re.search(pattern,content):
+                              hits.append((run,label))
+                  print(run, len(logs.namelist()), 'log entries checked')
+          if hits:
+              raise SystemExit(str(sorted(set(hits))))
+          PY
