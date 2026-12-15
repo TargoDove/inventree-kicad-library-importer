@@ -1,5 +1,5 @@
 graft examples
 graft docs
 graft tests
-include CHANGELOG.md CONTRIBUTING.md SECURITY.md
+include README.md PYPI.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
 global-exclude *.py[cod]

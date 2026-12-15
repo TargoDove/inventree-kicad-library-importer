@@ -64,6 +64,6 @@ Only upload files you are authorized to share with your InvenTree server. The im
 
 ## Participate
 
-Use a sanitized reproduction in the repository issue tracker once available. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md) and the [changelog](CHANGELOG.md).
+For ordinary bugs, [open an issue](https://github.com/TargoDove/inventree-kicad-library-importer/issues/new/choose) with a sanitized reproduction. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md) and the [changelog](CHANGELOG.md).
 
 Distributed under [MIT](LICENSE). Thanks to Andre Iwers and the InvenTree and KiCad integration contributors. See [source acknowledgements](THIRD_PARTY_NOTICES.md).

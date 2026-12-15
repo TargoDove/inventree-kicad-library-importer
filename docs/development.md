@@ -5,12 +5,13 @@ Use Python 3.14, Node 24 and Docker with Linux containers. From a fresh checkout
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install build ruff
+python -m pip install build ruff twine
 ruff check src tests
 ruff format --check src tests
 node tests/matching.cjs
 python -m build
 python tests/check_dist.py
+python -m twine check --strict dist/*
 docker run --rm --network none \
   -v "$PWD/tests:/checks:ro" -v "$PWD/dist:/wheels:ro" \
   inventree/inventree:1.7.6 sh /checks/container.sh
@@ -46,8 +47,8 @@ Capture new PNGs in a fresh browser profile at 1330 × 930 using only the [ficti
 
 ## First release checklist
 
-- [ ] Confirm the package name and private reporting route. Review MIT attribution and compatibility evidence.
-- [ ] Set the project version to 0.1.0 after approval. Update examples of wheel filenames, README badges, changelog and release notes.
+- [ ] When the repository becomes public, enable GitHub private vulnerability reporting and verify the form from a second account. Confirm the package name and private reporting route. Review MIT attribution and compatibility evidence.
+- [ ] Set the project version to 0.1.0 after approval. Check the absolute documentation links in `PYPI.md` from a signed-out browser. Update examples of wheel filenames, README badges, changelog and release notes.
 - [ ] Run all checks from a clean checkout and verify the exact release wheel in a fresh host, alone and with the HTTP plugin. Record hashes and supported versions.
 - [ ] After explicit authorization, publish the reviewed commit, tag v0.1.0 and create the GitHub release with both verified distributions and checksums.
 - [ ] With separate publication approval, use a scoped PyPI identity to upload the same files. Verify on a new host with `python -m pip install inventree-kicad-library-importer==0.1.0`, check `python -m pip show inventree-kicad-library-importer`, activate, migrate, collect static files and repeat the sample before announcing.

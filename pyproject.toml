@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "inventree-kicad-library-importer"
 version = "0.1.0.dev0"
 description = "Review and import parts from native KiCad symbol libraries in InvenTree"
-readme = "README.md"
+readme = "PYPI.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11,<3.15"
@@ -17,6 +17,7 @@ dependencies = []
 LibraryImporter = "inventree_kicad_library_importer.plugin:LibraryImporter"
 
 [project.urls]
+Documentation = "https://github.com/TargoDove/inventree-kicad-library-importer/blob/main/docs/usage_guide.md"
 Homepage = "https://github.com/TargoDove/inventree-kicad-library-importer"
 Issues = "https://github.com/TargoDove/inventree-kicad-library-importer/issues"
 

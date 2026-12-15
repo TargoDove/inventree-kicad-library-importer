@@ -51,6 +51,7 @@ with tarfile.open(source) as archive:
         "THIRD_PARTY_NOTICES.md",
         "pyproject.toml",
         "README.md",
+        "PYPI.md",
         "CONTRIBUTING.md",
         "SECURITY.md",
         "CHANGELOG.md",
@@ -62,6 +63,7 @@ with tarfile.open(source) as archive:
 for doc in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/*.md")]:
     for url in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf8")):
         if not url.startswith("https://"):
+            assert doc.name != "PYPI.md", "PyPI links must be absolute"
             target = (doc.parent / url).resolve()
             assert target.is_relative_to(ROOT) and target.is_file(), (doc, url)
             if target.suffix == ".png":
