@@ -2,15 +2,28 @@
 
 Use a disposable copy first. The tested deployment uses the InvenTree 1.7.6 Docker image, PostgreSQL, Redis, a worker and a static-file proxy. Keep the database, media, configuration, secret key and collected static files persistent. Back up these resources together before installation or upgrade and test the restore. Save the current image and wheel versions.
 
-## Install a local build
+## Install from PyPI
 
-Obtain a reviewed wheel or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack. There is no published PyPI installation at this stage.
+Run this in the Python environment used by each server and worker. For containers, include it in a derived image or startup script.
+
+```sh
+python -m pip install inventree-kicad-library-importer==0.1.0
+python -m pip show inventree-kicad-library-importer
+```
+
+Confirm version 0.1.0, then continue with **Configure InvenTree** below.
+
+## Offline alternative
+
+Download the wheel from the [GitHub release](https://github.com/TargoDove/inventree-kicad-library-importer/releases/tag/v0.1.0) and verify its SHA-256 digest or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack.
 
 In the test stack the wheel directory was mounted read-only at `/wheels` (any accessible directory works). Run before starting each process, or include this installation in your derived image.
 
 ```sh
 python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0-py3-none-any.whl
 ```
+
+## Configure InvenTree
 
 For container recreation keep the mount and startup install or rebuild the derived image. An interactive installation inside one running container can disappear. Set `INVENTREE_PLUGINS_ENABLED=True` in the server and worker environment. Finish the normal InvenTree database setup first. Restart for discovery.
 

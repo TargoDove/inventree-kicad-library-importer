@@ -1,6 +1,6 @@
 # InvenTree KiCad Library Importer
 
-![Status: testing](https://img.shields.io/badge/status-testing-965800) ![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/inventree-kicad-library-importer)](https://pypi.org/project/inventree-kicad-library-importer/) ![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Bring selected symbols from a native KiCad library into InvenTree, even if they have never appeared in a schematic. Review proposed changes side by side and choose which ones to apply.
 
@@ -24,12 +24,12 @@ Use this when building a catalogue from a shared symbol library, filling gaps in
 | Configure profiles, resolve conflicts or repeat an import | [Illustrated usage guide](docs/usage_guide.md) |
 | Build and test the plugin | [Development](docs/development.md) |
 
-## Install a reviewed build
+## Install from PyPI
 
-After building, copy the wheel from `dist/` into the directory mounted as `/wheels` below, or substitute its actual path. Use the local wheel in the InvenTree server and worker Python environments. Version 0.1.0 is undergoing TestPyPI validation. See [building from source](docs/development.md) and the [installation guide](docs/installation.md) for persistence, backup, permissions and rollback.
+Install the [0.1.0 release](https://pypi.org/project/inventree-kicad-library-importer/0.1.0/) in the Python environments used by every InvenTree server and worker. For Docker, include the install in your image or startup process so it survives container recreation. See the [installation guide](docs/installation.md) for backups, permissions, offline wheels and rollback.
 
 ```sh
-python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0-py3-none-any.whl
+python -m pip install inventree-kicad-library-importer==0.1.0
 ```
 
 Enable plugins and the app, URL and UI integrations. Restart for discovery, activate **InvenTree KiCad Library Importer**, run `python manage.py migrate --noinput` and `python manage.py collectstatic --noinput` in the backend, then restart the server and workers.
@@ -38,7 +38,7 @@ Enable plugins and the app, URL and UI integrations. Restart for discovery, acti
 
 Complete the [sample catalogue setup](examples/README.md) on a disposable instance first. Importing the shared set requires a profile manager. Other users can select the existing set.
 
-1. Open **Parts → Capacitors → Import KiCad Library**. Choose **Automatic profile selection**.
+1. Open **Parts â†’ Capacitors â†’ Import KiCad Library**. Choose **Automatic profile selection**.
 2. Under **Manage shared sets**, import [example_profiles.json](examples/example_profiles.json) as **Example passives**.
 3. Scan [example_library.kicad_sym](examples/example_library.kicad_sym). Select only **C-100n** and **C-220n**.
 4. Preview the correction to 25 V and the new 16 V part. Both rows are checked by default. Confirm the proposed fields and apply both reviewed changes.

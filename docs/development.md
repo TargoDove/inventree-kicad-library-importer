@@ -43,16 +43,10 @@ For a second, offline coexistence run, put the reviewed HTTP plugin wheel named 
 
 Use [installation](installation.md) with a fresh PostgreSQL database, Redis and worker. Run the [walkthrough](usage_guide.md) as a non-admin. Cancel once, uncheck one approval, preview again, apply and repeat. Check a denied user and an intervening catalogue edit. Exercise concurrent creates for the same manufacturer and MPN. Only one should succeed. After installing the HTTP plugin confirm its authenticated index returns categories and parts, the saved set still works and both apps have independent migration histories.
 
-Capture new PNGs in a fresh browser profile at 1330 Ã— 930 using only the [fictional catalogue](../examples/README.md). Capture the category action and the relevant form or result section at each step. Verify labels, example values, no sensitive data and legibility before replacing files under images. Reuse preview.png in the README.
+Capture new PNGs in a fresh browser profile at 1330 Ãƒâ€” 930 using only the [fictional catalogue](../examples/README.md). Capture the category action and the relevant form or result section at each step. Verify labels, example values, no sensitive data and legibility before replacing files under images. Reuse preview.png in the README.
 
-## First release checklist
+## Release process
 
-- [ ] When the repository becomes public, enable GitHub private vulnerability reporting and verify the form from a second account. Confirm the package name and private reporting route. Review MIT attribution and compatibility evidence.
-- [ ] Confirm the project version is 0.1.0. Check the absolute documentation links in `PYPI.md` from a signed-out browser. Update examples of wheel filenames, README badges, changelog and release notes.
-- [ ] Run all checks from a clean checkout and verify the exact release wheel in a fresh host, alone and with the HTTP plugin. Record hashes and supported versions.
-- [ ] After explicit authorization, publish the reviewed commit, tag v0.1.0 and create the GitHub release with both verified distributions and checksums.
-- [ ] With separate publication approval, use a scoped PyPI identity to upload the same files. Verify on a new host with `python -m pip install inventree-kicad-library-importer==0.1.0`, check `python -m pip show inventree-kicad-library-importer`, activate, migrate, collect static files and repeat the sample before announcing.
+The testpypi-0.1.0 tag records the rehearsal. The v0.1.0 workflow uses the two tested archives, checks their pinned SHA-256 hashes, and publishes through the PyPI trusted publisher. A separate job verifies the files on PyPI and attaches them and SHA256SUMS to the GitHub release. The archives retain the documentation from the rehearsal. The release tag includes updated installation instructions.
 
-The `testpypi-0.1.0` tag triggers `release.yml`. It runs the full checks and passes the tested archives to a separate publishing job in the `testpypi` environment. Only that job can request an OIDC token. Its destination is TestPyPI. Preserve the two archives and checksums for verification before any separately approved production release. Never move a published tag.
-
-Ordinary CI has read-only repository permissions. It cannot publish packages or a documentation site.
+For future releases, update the version, changelog, documentation, tag triggers and expected hashes. Repeat the TestPyPI rehearsal before promoting a new version. Keep the publishing environment separate from CI and never move a published tag.
