@@ -1,6 +1,6 @@
 # InvenTree KiCad Library Importer
 
-![Status: development](https://img.shields.io/badge/status-development-965800) ![Version 0.1.0.dev0](https://img.shields.io/badge/version-0.1.0.dev0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Status: testing](https://img.shields.io/badge/status-testing-965800) ![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Bring selected symbols from a native KiCad library into InvenTree, even if they have never appeared in a schematic. Review proposed changes side by side and choose which ones to apply.
 
@@ -26,10 +26,10 @@ Use this when building a catalogue from a shared symbol library, filling gaps in
 
 ## Install a reviewed build
 
-After building, copy the wheel from `dist/` into the directory mounted as `/wheels` below, or substitute its actual path. Use the local wheel in the InvenTree server and worker Python environments. This development package is unpublished. See [building from source](docs/development.md) and the [installation guide](docs/installation.md) for persistence, backup, permissions and rollback.
+After building, copy the wheel from `dist/` into the directory mounted as `/wheels` below, or substitute its actual path. Use the local wheel in the InvenTree server and worker Python environments. Version 0.1.0 is undergoing TestPyPI validation. See [building from source](docs/development.md) and the [installation guide](docs/installation.md) for persistence, backup, permissions and rollback.
 
 ```sh
-python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0.dev0-py3-none-any.whl
+python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0-py3-none-any.whl
 ```
 
 Enable plugins and the app, URL and UI integrations. Restart for discovery, activate **InvenTree KiCad Library Importer**, run `python manage.py migrate --noinput` and `python manage.py collectstatic --noinput` in the backend, then restart the server and workers.

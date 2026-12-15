@@ -9,7 +9,7 @@ Obtain a reviewed wheel or [build it](development.md). Use the Python environmen
 In the test stack the wheel directory was mounted read-only at `/wheels` (any accessible directory works). Run before starting each process, or include this installation in your derived image.
 
 ```sh
-python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0.dev0-py3-none-any.whl
+python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0-py3-none-any.whl
 ```
 
 For container recreation keep the mount and startup install or rebuild the derived image. An interactive installation inside one running container can disappear. Set `INVENTREE_PLUGINS_ENABLED=True` in the server and worker environment. Finish the normal InvenTree database setup first. Restart for discovery.
