@@ -18,9 +18,22 @@ docker run --rm --network none \
 
 Start with an empty dist directory. The build creates a source distribution and builds the wheel from it. The archive check validates entry points, versions, required assets, notices and local documentation links. The container installs only the wheel and runs transactional tests after migrating a new SQLite database. Never point these helpers at an existing installation. The container needs no secret or host database. For parser-only checks install the wheel in the virtual environment and run `python -m unittest discover -s tests -p test_symbols.py`.
 
+For a second, offline coexistence run, put the reviewed HTTP plugin wheel named `inventree_kicad_plugin-2.5.0-py2.py3-none-any.whl` in a separate directory. Add `-v "/absolute/path/to/that/directory:/http-plugin:ro"` to the Docker command before the image name. Check for **Both plugin registrations and independent schemas verified** in the output. The default CI run uses the importer alone.
+
+## Repository layout
+
+| Location | Purpose |
+| --- | --- |
+| `src/inventree_kicad_library_importer/` | Installable Python package, including `plugin.py`, models, migrations, templates and static assets |
+| `tests/` and `tests/fixtures/` | Disposable integration harness, matching tests and parser inputs |
+| `examples/` | User-facing library and profile set |
+| `docs/` and `docs/images/` | Guides and screenshots |
+| `.github/` | CI, issue forms and pull request template |
+| `dist/`, `build/`, `*.egg-info/` and `.ruff_cache/` | Generated local output excluded from Git |
+
 ## Where to change behavior
 
-- `pyproject.toml` owns the version and `inventree_plugins` entry point. `LibraryImporter.py` registers the app, route and primary action. The static JavaScript opens the importer with category context.
+- `pyproject.toml` owns the version and `inventree_plugins` entry point. `plugin.py` registers the app, route and primary action. The static JavaScript opens the importer with category context.
 - `symbols.py` extracts direct symbol metadata with bounded nesting and inheritance. `profiles.py` validates shared JSON and revisions. The four models cover shared profiles, sets and the two personal preferences.
 - `templates/` contains the page, matching, automatic mode and set management. Browser decisions are proposals. `library_import.py` validates permissions, identity and target state, signs reviewed rows and rechecks each under a transaction. The approval token carries signed data and is not encrypted. Keep it out of logs.
 - Keep migrations under the importer app label. Run `python manage.py makemigrations inventree_kicad_library_importer --check --dry-run` in an activated test instance. Verify both standalone and coexistence with the released HTTP plugin using separately backed up disposable data.

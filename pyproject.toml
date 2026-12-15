@@ -10,14 +10,19 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11,<3.15"
+maintainers = [{name = "TargoDove"}]
 dependencies = []
 
 [project.entry-points.inventree_plugins]
-LibraryImporter = "inventree_kicad_library_importer.LibraryImporter:LibraryImporter"
+LibraryImporter = "inventree_kicad_library_importer.plugin:LibraryImporter"
 
 [project.urls]
 Homepage = "https://github.com/TargoDove/inventree-kicad-library-importer"
 Issues = "https://github.com/TargoDove/inventree-kicad-library-importer/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["inventree_kicad_library_importer*"]
 
 [tool.setuptools.package-data]
 inventree_kicad_library_importer = ["templates/*/*.html", "static/*.js"]

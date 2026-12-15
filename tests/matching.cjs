@@ -23,3 +23,33 @@ assert.equal(JSON.stringify(mappedRow(symbol,config,3,data).parameters),'{"1":"r
 assert.equal(mappedRow(symbol,config,3,data).category,3);
 assert.throws(()=>mappedRow(symbol,config,null,{...data,templates:[]}));
 console.log('Matching and row mapping passed');
+// Run the documented example through the real parser and browser matching logic.
+const {execFileSync} = require('node:child_process');
+const rows = JSON.parse(execFileSync('python', ['-c', `
+import json, sys
+from pathlib import Path
+sys.path.insert(0, 'src')
+from inventree_kicad_library_importer.symbols import scan
+print(json.dumps(scan(Path('examples/example_library.kicad_sym').read_text(encoding='utf8'))))
+`], {encoding: 'utf8'}));
+const bundle = JSON.parse(fs.readFileSync('examples/example_profiles.json', 'utf8'));
+assert.equal(bundle.name, 'Example passives');
+const catalogue = {
+    categories: [[1, 'Capacitors'], [2, 'Resistors']],
+    templates: [[1, '', 'Rated voltage']],
+};
+const actual = rows.map(row => {
+    const match = evaluateRules(row, bundle.profiles);
+    if (!match.profile) return [row.name, match.status];
+    const mapped = mappedRow(row, match.profile.configuration, null, catalogue);
+    return [row.name, mapped.category, mapped.manufacturer, mapped.mpn, mapped.parameters[1]];
+});
+assert.deepEqual(actual, [
+    ['Capacitor base', 'Unmatched'],
+    ['C-100n', 1, 'Example Components', 'C100N-25V/R', '25 V'],
+    ['C-220n', 1, 'Example Components', 'C220N-16V', '16 V'],
+    ['R-10k', 2, 'Example Components', 'R10K-1%', undefined],
+    ['C-blocked', 1, 'Unknown Example', 'CHECK-ME', undefined],
+    ['Connection', 'Excluded'],
+]);
+console.log('Documented library and profile set passed');

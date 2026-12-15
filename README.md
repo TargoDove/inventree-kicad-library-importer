@@ -15,9 +15,18 @@ Use this when building a catalogue from a shared symbol library, filling gaps in
 - Classify mixed libraries with explainable rules, resolve ties and override individual categories.
 - Match by exact manufacturer and full MPN, preview up to 100 rows, skip changes and retry failed rows.
 
+## Guides
+
+| Goal | Start here |
+| --- | --- |
+| Install, assign permissions or roll back | [Installation](docs/installation.md) |
+| Try a complete example with fictional parts | [Sample catalogue and files](examples/README.md) |
+| Configure profiles, resolve conflicts or repeat an import | [Illustrated usage guide](docs/usage_guide.md) |
+| Build and test the plugin | [Development](docs/development.md) |
+
 ## Install a reviewed build
 
-Use the local wheel in the InvenTree server and worker Python environments. This development package is unpublished. See [building from source](docs/development.md) and the [installation guide](docs/installation.md) for persistence, backup, permissions and rollback.
+After building, copy the wheel from `dist/` into the directory mounted as `/wheels` below, or substitute its actual path. Use the local wheel in the InvenTree server and worker Python environments. This development package is unpublished. See [building from source](docs/development.md) and the [installation guide](docs/installation.md) for persistence, backup, permissions and rollback.
 
 ```sh
 python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0.dev0-py3-none-any.whl
@@ -27,12 +36,12 @@ Enable plugins and the app, URL and UI integrations. Restart for discovery, acti
 
 ## Five-minute example
 
-Start with the [sample catalogue setup](examples/README.md) on a disposable instance.
+Complete the [sample catalogue setup](examples/README.md) on a disposable instance first. Importing the shared set requires a profile manager. Other users can select the existing set.
 
 1. Open **Parts → Capacitors → Import KiCad Library**. Choose **Automatic profile selection**.
 2. Under **Manage shared sets**, import [example_profiles.json](examples/example_profiles.json) as **Example passives**.
 3. Scan [example_library.kicad_sym](examples/example_library.kicad_sym). Select only **C-100n** and **C-220n**.
-4. Preview the correction to 25 V and the new 16 V part. Apply both reviewed changes.
+4. Preview the correction to 25 V and the new 16 V part. Both rows are checked by default. Confirm the proposed fields and apply both reviewed changes.
 5. Close results and uncheck **Hide completed rows**. Preview both again with **R-10k**. The capacitors should be unchanged. Only the resistor needs approval.
 
 The [illustrated guide](docs/usage_guide.md) also shows blocked rows, manual mapping and how to keep intentional catalogue corrections.

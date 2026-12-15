@@ -8,7 +8,9 @@ In Parts open **Capacitors** and click **Import KiCad Library**. The starting ca
 
 ![Category page with the import action at upper right](images/navigation.png)
 
-Select **Automatic profile selection**. Open **Manage shared sets**, use **Import set JSON** and accept **Example passives**. This saves two shared profiles and their set immediately. Reuse that set on future visits. A conflicting same-name definition stops the entire import. Check the category paths and template names before trying again.
+For the first run, use an account with [shared profile management permission](installation.md). If a colleague has already imported the set, select **Automatic profile selection** and choose **Example passives** from **Profile set**. Skip the JSON import.
+
+To install the example set, select **Automatic profile selection**. Open **Manage shared sets**, use **Import set JSON** and accept **Example passives**. This saves two shared profiles and their set immediately. Reuse that set on future visits. A conflicting same-name definition stops the entire import. Check the category paths and template names before trying again.
 
 ## Scan without writing parts
 
@@ -32,7 +34,7 @@ Expand **Automatic matching rules**. The capacitor rule checks whether the symbo
 
 ![Enabled priority 50 rule for names starting with C-](images/profile.png)
 
-Use **Test rules against library** to inspect unsaved edits. Preview and apply are disabled during this test. End the test before importing. **Save rules for selected profile** affects everyone. In automatic mode, choose a set or all profiles. Under **Manage shared sets** check members and save a new set or update its name and membership. Export set JSON for sharing. Deleting a set leaves its profiles available.
+Use **Test rules against library** to inspect unsaved edits. Preview and apply are disabled during this test. End the test before importing. **Save rules for selected profile** affects everyone. For the walkthrough, return to **Automatic profile selection** and choose **Example passives** under **Profile set**. Check that the classification report matches the screenshot below before selecting rows. For other libraries you can also evaluate all profiles. Under **Manage shared sets** check members and save a new set or update its name and membership. Export set JSON for sharing. Deleting a set leaves its profiles available.
 
 ![Classification report with four matches, an unmatched base and one exclusion](images/classification.png)
 
@@ -56,7 +58,7 @@ Click **Preview selection**. Read the identity and the Current and Proposed colu
 
 ![Review of the voltage correction and new capacitor](images/preview.png)
 
-Clear **Include this change** on one row to see the approval count decrease. **Cancel** discards the review without writing parts. Preview both again and click **Apply 2 reviewed changes**. Only included create and update rows are submitted. Each row commits separately.
+Eligible changes start checked. Each checkbox approves a whole row, including all proposed fields. Clear **Include this change** on one row to see the approval count decrease. **Cancel** discards the review without writing parts. Preview both again and click **Apply 2 reviewed changes**. Only included create and update rows are submitted. Each row commits separately.
 
 ![One updated and one created manufacturer identity](images/results.png)
 
@@ -66,8 +68,8 @@ Close results, uncheck **Hide completed rows**, and select both capacitors plus 
 
 ## FAQ and recovery
 
-**Which value is authoritative?** A difference shows current values only. There is no revision history or bidirectional conflict resolution. If an engineer corrected a voltage in InvenTree, skip that row. To import other changes, use single-profile mode, remove the voltage mapping locally and preview again. Choose **Keep existing** for Description when appropriate. Do not save these temporary changes to a shared profile. Verify the proposed category too.
+**Which value is authoritative?** The preview compares the uploaded file with the current catalogue. If the file changes on disk, scan it again. If the reviewed catalogue data changes before you apply, the server rejects that row and asks you to review it again. There is no revision history or bidirectional conflict resolution. If an engineer corrected a voltage in InvenTree, skip that row. To import other changes, use single-profile mode, remove the voltage mapping locally and preview again. Choose **Keep existing** for Description when appropriate. Do not save these temporary changes to a shared profile. Verify the proposed category too.
 
-**What gets written?** Creates use the symbol name, a purchaseable part and a manufacturer link. A missing description falls back to the new name. Existing part names stay intact. Reviewed category, nonblank description and mapped nonblank parameters can change. Unmapped properties, stock, purchasing records and the source library are left alone. No supplier queries or automatic synchronization run.
+**What gets written?** Creates use the symbol name, a purchasable part and a manufacturer link. A missing description falls back to the new name. Existing part names stay intact. Reviewed category, nonblank description and mapped nonblank parameters can change. Unmapped properties, stock, purchasing records and the source library are left alone. No supplier queries or automatic synchronization run.
 
 **Why was a row rejected?** Permissions, record changes, validation and parameter conversions can block a write. Signed approvals expire after 30 minutes and belong to the reviewer. Reload stale profiles, resolve discrepancies and preview again. After an interrupted response, check the catalogue first. Successful rows remain saved. Repeat the preview and retry only outstanding changes. If the action is missing, check [activation and permissions](installation.md).

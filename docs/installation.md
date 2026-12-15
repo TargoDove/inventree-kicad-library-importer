@@ -31,7 +31,7 @@ python manage.py showmigrations inventree_kicad_library_importer
 
 ## Permissions
 
-Grant view rights for parts, categories, companies, manufacturer parts, parameters and parameter templates. Include the corresponding Parts, Part Category and purchasing navigation roles as needed. For creation grant add on parts and manufacturer parts. For edits grant change on parts. Parameter changes also require the related part permissions and appropriate parameter add/change rights. For the full demo grant both creation and editing. The server checks writes again at apply.
+Grant view rights for parts, categories, companies, manufacturer parts, parameters and parameter templates. The Parts action additionally requires either change permission on parts or both add permissions listed below. For creation grant add on parts and manufacturer parts. For edits grant change on parts. For mapped parameters the importer asks InvenTree to check the related part permission for adding a missing value or changing an existing one. For the full demo grant both creation and editing. The server checks writes again at apply.
 
 Only trusted editors need the Django permission `inventree_kicad_library_importer.manage_importprofile` (**Manage shared KiCad import profiles**). Grant it directly or via a group in Django administration. It controls shared profiles and sets. Catalogue importers can reuse saved mappings and choose their own defaults without managing everyone else's configuration.
 

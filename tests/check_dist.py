@@ -21,9 +21,17 @@ with zipfile.ZipFile(wheel) as archive:
     metadata = f"{name}-{version}.dist-info"
     entries = archive.read(f"{metadata}/entry_points.txt").decode()
     assert "[inventree_plugins]" in entries
-    assert project["entry-points"]["inventree_plugins"]["LibraryImporter"] in entries
+    entry = project["entry-points"]["inventree_plugins"]["LibraryImporter"]
+    assert entry == f"{name}.plugin:LibraryImporter" and entry in entries
+    assert f"{name}/plugin.py" in files
+    assert f"{name}/LibraryImporter.py" not in files
+    assert "License-Expression: MIT" in archive.read(f"{metadata}/METADATA").decode()
     for notice in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
-        assert f"{metadata}/licenses/{notice}" in files
+        installed = archive.read(f"{metadata}/licenses/{notice}").decode()
+        assert (
+            installed.splitlines()
+            == (ROOT / notice).read_text(encoding="utf8").splitlines()
+        )
     for path in (ROOT / "src" / name).rglob("*"):
         if path.suffix in (".py", ".html", ".js"):
             assert path.relative_to(ROOT / "src").as_posix() in files
@@ -43,6 +51,10 @@ with tarfile.open(source) as archive:
         "THIRD_PARTY_NOTICES.md",
         "pyproject.toml",
         "README.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "CHANGELOG.md",
+        f"src/{name}/plugin.py",
     } <= members
     assert not any(
         re.search(r"__pycache__|\.env|\.sqlite|\.pem|\.log$", f) for f in members

@@ -46,7 +46,7 @@ class LibraryImportTests(TestCase):
         return review_batch(self.user, tokens, True)
 
     def test_import_action_visibility(self):
-        from inventree_kicad_library_importer.LibraryImporter import LibraryImporter
+        from inventree_kicad_library_importer.plugin import LibraryImporter
 
         plugin = LibraryImporter()
         context = {"target_model": "partcategory", "target_id": self.category.pk}
