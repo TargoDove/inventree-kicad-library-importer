@@ -1,0 +1,56 @@
+{
+  "format": "kicad-profile-set",
+  "version": 1,
+  "name": "Example passives",
+  "profiles": [
+    {
+      "name": "Demo Capacitors",
+      "configuration": {
+        "manufacturer": "Manufacturer",
+        "mpn": "MPN",
+        "description": "Description",
+        "category": "Capacitors",
+        "mappings": [
+          [
+            "Voltage",
+            "Rated voltage"
+          ]
+        ],
+        "rules": {
+          "enabled": true,
+          "mode": "ALL",
+          "priority": 50,
+          "conditions": [
+            [
+              "Symbol name",
+              "Starts with",
+              "C-"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Demo Resistors",
+      "configuration": {
+        "manufacturer": "Manufacturer",
+        "mpn": "MPN",
+        "description": "Description",
+        "category": "Resistors",
+        "mappings": [],
+        "rules": {
+          "enabled": true,
+          "mode": "ALL",
+          "priority": 50,
+          "conditions": [
+            [
+              "Symbol name",
+              "Starts with",
+              "R-"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+name: Bug report
+description: Report unexpected importer behavior
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Sanitized reproduction and expected versus actual results
+      description: Include importer, InvenTree, Python and symbol format versions. Use fictional data. Omit credentials and private URLs. Report vulnerabilities privately.
+    validations:
+      required: true

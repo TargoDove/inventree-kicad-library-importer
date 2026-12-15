@@ -1,0 +1,10 @@
+name: Feature request
+description: Suggest an improvement
+body:
+  - type: textarea
+    id: example
+    attributes:
+      label: Workflow and desired outcome
+      description: Provide a sanitized example of the current limitation and the expected preview. Use synthetic data only.
+    validations:
+      required: true

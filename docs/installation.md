@@ -1,0 +1,44 @@
+# Install and maintain the importer
+
+Use a disposable copy first. The tested deployment uses the InvenTree 1.7.6 Docker image, PostgreSQL, Redis, a worker and a static-file proxy. Keep the database, media, configuration, secret key and collected static files persistent. Back up these resources together before installation or upgrade and test the restore. Save the current image and wheel versions.
+
+## Install a local build
+
+Obtain a reviewed wheel or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack. There is no published PyPI installation at this stage.
+
+In the test stack the wheel directory was mounted read-only at `/wheels` (any accessible directory works). Run before starting each process, or include this installation in your derived image.
+
+```sh
+python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0.dev0-py3-none-any.whl
+```
+
+For container recreation keep the mount and startup install or rebuild the derived image. An interactive installation inside one running container can disappear. Set `INVENTREE_PLUGINS_ENABLED=True` in the server and worker environment. Finish the normal InvenTree database setup first. Restart for discovery.
+
+## Activate and verify
+
+1. As administrator, open the plugin settings. Enable plugin apps, URLs and user interface extensions (`ENABLE_PLUGINS_APP`, `ENABLE_PLUGINS_URL`, `ENABLE_PLUGINS_INTERFACE`). Activate **InvenTree KiCad Library Importer**. The slug is `kicad-library-importer`. The HTTP library plugin is optional.
+2. During a maintenance window, run the following in the configured server environment from the directory containing `manage.py` (`/home/inventree/src/backend/InvenTree` in the tested image). Inspect pending changes first. The migration command may apply other pending migrations.
+
+```sh
+python manage.py showmigrations inventree_kicad_library_importer
+python manage.py migrate --noinput
+python manage.py collectstatic --noinput
+python manage.py showmigrations inventree_kicad_library_importer
+```
+
+3. Check for both `0001_import_profiles` and `0002_profile_sets` marked applied. Restart web processes and workers. Serve the collected static directory under the configured static URL. Reload the browser and check that Parts offers **Import KiCad Library**. Open `/plugin/kicad-library-importer/import/` while signed in. A missing action can indicate disabled UI extensions, insufficient rights or stale static files. A 404 suggests checking activation and URL support.
+4. Run the [sample](../examples/README.md) with an ordinary account. The automated deployment check activated the plugin via its InvenTree configuration record. The interactive administrator settings sequence may differ by host version.
+
+## Permissions
+
+Grant view rights for parts, categories, companies, manufacturer parts, parameters and parameter templates. Include the corresponding Parts, Part Category and purchasing navigation roles as needed. For creation grant add on parts and manufacturer parts. For edits grant change on parts. Parameter changes also require the related part permissions and appropriate parameter add/change rights. For the full demo grant both creation and editing. The server checks writes again at apply.
+
+Only trusted editors need the Django permission `inventree_kicad_library_importer.manage_importprofile` (**Manage shared KiCad import profiles**). Grant it directly or via a group in Django administration. It controls shared profiles and sets. Catalogue importers can reuse saved mappings and choose their own defaults without managing everyone else's configuration.
+
+## Moving profiles and upgrading
+
+Export version 1 JSON from experimental builds before switching. Recreate matching category paths and template names, import the set or individual profiles, inspect rules and choose personal defaults again. IDs, revisions and preferences do not transfer. There is no automated migration from experimental tables. Never rename the original plugin's tables. Avoid running a modified experimental importer next to this one.
+
+Before upgrading export profiles, take a fresh backup, pin the new wheel on all processes and repeat activation checks, migrations, static collection and the sample. There is no earlier standalone release to upgrade from yet.
+
+To roll back a failed schema change, stop writes and restore the matching backup, image and assets together. Restoring the database reverses subsequent catalogue changes too. For removal export profiles, deactivate, remove the package from persistent deployment instructions and all Python environments, then restart. Disabling the plugin does not undo part imports. The plugin does not drop its tables on uninstall. Preserve them for reuse and avoid manual SQL cleanup.
