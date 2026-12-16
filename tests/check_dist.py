@@ -64,7 +64,16 @@ for doc in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/*.
     for url in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf8")):
         if not url.startswith("https://"):
             assert doc.name != "PYPI.md", "PyPI links must be absolute"
-            target = (doc.parent / url).resolve()
+            path, _, anchor = url.partition("#")
+            target = (doc.parent / path).resolve() if path else doc.resolve()
+            if anchor:
+                headings = re.findall(
+                    r"^#+ (.+)$", target.read_text(encoding="utf8"), re.M
+                )
+                assert anchor in {
+                    re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
+                    for title in headings
+                }, (doc, url)
             assert target.is_relative_to(ROOT) and target.is_file(), (doc, url)
             if target.suffix == ".png":
                 assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
