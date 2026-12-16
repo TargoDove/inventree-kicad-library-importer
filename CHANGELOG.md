@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 · Pending release
+## 0.2.0
 
 - Combine ALL and ANY groups, test a single example and exclude matches with a reason.
 - Explain duplicate groups, record overrides and export review JSON without approval tokens.

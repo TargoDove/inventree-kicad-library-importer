@@ -42,7 +42,7 @@ jobs:
         run: |
           mkdir dist
           cd dist
-          # Set these repository variables after checking the TestPyPI installation.
+          # Pin the verified TestPyPI files in this reviewed release commit.
           for name in inventree_kicad_library_importer-0.2.0-py3-none-any.whl inventree_kicad_library_importer-0.2.0.tar.gz; do
             url=$(curl -fsS --retry 3 https://test.pypi.org/pypi/inventree-kicad-library-importer/0.2.0/json | jq -er --arg name "$name" '.urls[] | select(.filename==$name) | .url')
             [[ "$url" == https://test-files.pythonhosted.org/packages/* ]] || exit 1
@@ -51,8 +51,8 @@ jobs:
           [[ "$WHEEL_SHA" =~ ^[a-f0-9]{64}$ && "$SDIST_SHA" =~ ^[a-f0-9]{64}$ ]] || exit 1
           printf '%s  %s\n' "$WHEEL_SHA" inventree_kicad_library_importer-0.2.0-py3-none-any.whl "$SDIST_SHA" inventree_kicad_library_importer-0.2.0.tar.gz | sha256sum --check -
         env:
-          WHEEL_SHA: ${{ vars.V020_WHEEL_SHA256 }}
-          SDIST_SHA: ${{ vars.V020_SDIST_SHA256 }}
+          WHEEL_SHA: 125d3d368c99f33e98dd2bb34d755a9dc0d2d07d359f978cbcbd72b0229dd8a7
+          SDIST_SHA: e2ca7e4372a2f6bd92d268ac0dc2c5761d2b8601a93a5422e269678c0310e35b
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-0.2.0

@@ -2,33 +2,25 @@
 
 Use a disposable copy first. The tested deployment uses the InvenTree 1.7.6 Docker image, PostgreSQL, Redis, a worker and a static-file proxy. Keep the database, media, configuration, secret key and collected static files persistent. Back up these resources together before installation or upgrade and test the restore. Save the current image and wheel versions.
 
-## Choose a build
-
-The stable commands below install 0.1.0. For the 0.2.0 rehearsal, download the verified wheel from TestPyPI with an explicit index and no dependencies. Confirm the digest against the release workflow before installing in a disposable environment.
-
-```sh
-python -m pip download --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ inventree-kicad-library-importer==0.2.0
-```
-
 ## Install from PyPI
 
 Run this in the Python environment used by each server and worker. For containers, include it in a derived image or startup script.
 
 ```sh
-python -m pip install inventree-kicad-library-importer==0.1.0
+python -m pip install inventree-kicad-library-importer==0.2.0
 python -m pip show inventree-kicad-library-importer
 ```
 
-Confirm version 0.1.0, then continue with **Configure InvenTree** below.
+Confirm version 0.2.0, then continue with **Configure InvenTree** below.
 
 ## Offline alternative
 
-Download the wheel from the [GitHub release](https://github.com/TargoDove/inventree-kicad-library-importer/releases/tag/v0.1.0) and verify its SHA-256 digest or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack.
+Download the wheel from the [GitHub release](https://github.com/TargoDove/inventree-kicad-library-importer/releases/tag/v0.2.0) and verify its SHA-256 digest or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack.
 
 In the test stack the wheel directory was mounted read-only at `/wheels` (any accessible directory works). Run before starting each process, or include this installation in your derived image.
 
 ```sh
-python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.1.0-py3-none-any.whl
+python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.2.0-py3-none-any.whl
 ```
 
 ## Configure InvenTree

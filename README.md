@@ -10,7 +10,7 @@ Use this when building a catalogue from a shared symbol library, filling gaps in
 
 ## Try the 0.2.0 workshop
 
-[Classify a mixed library](docs/workshop.md) with nested conditions and explicit exclusions. Review duplicate footprints and download a JSON summary before deciding whether to apply. Use the 0.2.0 build for this walkthrough. The published 0.1.0 release supports the original examples.
+[Classify a mixed library](docs/workshop.md) with nested conditions and explicit exclusions. Review duplicate footprints and download a JSON summary before deciding whether to apply.
 
 ## What you can do
 
@@ -30,10 +30,10 @@ Use this when building a catalogue from a shared symbol library, filling gaps in
 
 ## Install from PyPI
 
-Install the [0.1.0 release](https://pypi.org/project/inventree-kicad-library-importer/0.1.0/) in the Python environments used by every InvenTree server and worker. For Docker, include the install in your image or startup process so it survives container recreation. See the [installation guide](docs/installation.md) for backups, permissions, offline wheels and rollback.
+Install the [0.2.0 release](https://pypi.org/project/inventree-kicad-library-importer/0.2.0/) in the Python environments used by every InvenTree server and worker. For Docker, include the install in your image or startup process so it survives container recreation. See the [installation guide](docs/installation.md) for backups, permissions, offline wheels and rollback.
 
 ```sh
-python -m pip install inventree-kicad-library-importer==0.1.0
+python -m pip install inventree-kicad-library-importer==0.2.0
 ```
 
 Enable plugins and the app, URL and UI integrations. Restart for discovery, activate **InvenTree KiCad Library Importer**, run `python manage.py migrate --noinput` and `python manage.py collectstatic --noinput` in the backend, then restart the server and workers.
