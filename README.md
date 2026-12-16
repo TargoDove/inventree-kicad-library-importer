@@ -1,6 +1,6 @@
 # InvenTree KiCad Library Importer
 
-[![PyPI](https://img.shields.io/pypi/v/inventree-kicad-library-importer)](https://pypi.org/project/inventree-kicad-library-importer/) ![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/inventree-kicad-library-importer)](https://pypi.org/project/inventree-kicad-library-importer/) ![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Bring selected symbols from a native KiCad library into InvenTree, even if they have never appeared in a schematic. Review proposed changes side by side and choose which ones to apply.
 
@@ -8,11 +8,11 @@ Bring selected symbols from a native KiCad library into InvenTree, even if they 
 
 Use this when building a catalogue from a shared symbol library, filling gaps in existing parts or checking a changed rating before a repeat import. The independent [KiCad HTTP library plugin](https://github.com/afkiwers/inventree_kicad) serves InvenTree data to KiCad. This importer reads in the other direction and can run alone or alongside it.
 
-## Guided migration · 0.4.0 candidate
+## Guided migration · 0.4.0
 
-[Try the four-part exercise](docs/guided.md#practice) on a disposable instance. Review exact matches, keep catalogue-controlled fields and give separate consent for new baselines. This workflow reads one supported legacy metadata format. Ordinary imports need no migration. The stable installation instructions below target 0.3.0.
+[Try the four-part exercise](docs/guided.md#practice) on a disposable instance. Review exact matches, keep catalogue-controlled fields and give separate consent for new baselines. This workflow reads one supported legacy metadata format. Ordinary imports need no migration.
 
-## 0.3.0 repeat imports
+## Repeat imports
 
 [Review repeat imports](docs/repeat.md). Compare accepted and live values, preserve separate drawings, resolve differences and export history.
 
@@ -38,10 +38,10 @@ Use this when building a catalogue from a shared symbol library, filling gaps in
 
 ## Install from PyPI
 
-Install the [0.3.0 release](https://pypi.org/project/inventree-kicad-library-importer/0.3.0/) in the Python environments used by every InvenTree server and worker. For Docker, include the install in your image or startup process so it survives container recreation. See the [installation guide](docs/installation.md) for backups, permissions, offline wheels and rollback.
+Install the [0.4.0 release](https://pypi.org/project/inventree-kicad-library-importer/0.4.0/) in the Python environments used by every InvenTree server and worker. For Docker, include the install in your image or startup process so it survives container recreation. See the [installation guide](docs/installation.md) for backups, permissions, offline wheels and rollback.
 
 ```sh
-python -m pip install inventree-kicad-library-importer==0.3.0
+python -m pip install inventree-kicad-library-importer==0.4.0
 ```
 
 Enable plugins and the app, URL and UI integrations. Restart for discovery, activate **InvenTree KiCad Library Importer**, run `python manage.py migrate --noinput` and `python manage.py collectstatic --noinput` in the backend, then restart the server and workers.

@@ -4,7 +4,7 @@ Import selected components from a native KiCad `.kicad_sym` library into InvenTr
 
 This plugin runs inside InvenTree. It matches the exact manufacturer name and full manufacturer part number. It does not write back to KiCad or decide which side of a discrepancy is correct.
 
-Version 0.4.0 adds guided migration for existing energitrack_importer_v1 records. Review links and matching technical baselines without editing catalogue values. See the [guided practice exercise](https://github.com/TargoDove/inventree-kicad-library-importer/blob/testpypi-0.4.0/docs/guided.md#practice).
+Version 0.4.0 adds guided migration for existing energitrack_importer_v1 records. Review links and matching technical baselines without editing catalogue values. See the [guided practice exercise](https://github.com/TargoDove/inventree-kicad-library-importer/blob/v0.4.0/docs/guided.md#practice).
 
 ## Installation
 

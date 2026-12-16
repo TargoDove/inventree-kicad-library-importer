@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 · Unreleased
+## 0.4.0
 
 - Compare legacy KiCad ownership, technical profile rules and catalogue values before linking parts.
 - Review one profile and route at a time. Keep matching catalogue-owned fields protected and require separate consent for new baselines.
