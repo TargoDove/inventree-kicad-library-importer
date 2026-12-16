@@ -58,6 +58,17 @@ Before upgrading export profiles, take a fresh backup, pin the new wheel on all 
 
 To roll back a failed schema change, stop writes and restore the matching backup, image and assets together. Restoring the database reverses subsequent catalogue changes too. For removal export profiles, deactivate, remove the package from persistent deployment instructions and all Python environments, then restart. Disabling the plugin does not undo part imports. The plugin does not drop its tables on uninstall. Preserve them for reuse and avoid manual SQL cleanup.
 
+## Test the 0.4.0 candidate on a copy
+
+Use an isolated InvenTree environment with dependencies already installed. Keep the production index separate. Download the tested wheel and verify its digest against the publishing workflow before installing it.
+
+```sh
+python -m pip download --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ inventree-kicad-library-importer==0.4.0
+python -m pip install --no-index --no-deps inventree_kicad_library_importer-0.4.0-py3-none-any.whl
+```
+
+Apply the same version to every test process. Follow the configuration steps above. A 0.3.0 instance with migration 0003 already applied needs no further schema change. Verify the existing sets, open Repeat imports and follow [guided practice](guided.md#practice). Restore the matching pre-test backup and image to undo saved links.
+
 ## Upgrade from 0.2.0 to 0.3.0
 
 Back up the database, media and configuration. Rehearse on a copy. Stop writers, install 0.3.0 on every process and run Django migrations with plugin apps enabled. Confirm 0003_repeat_import is applied, refresh static assets and restart. Verify existing sets and permissions before starting [repeat review](repeat.md). Migration creates empty history tables. To roll back, restore the matching backup and previous image together.

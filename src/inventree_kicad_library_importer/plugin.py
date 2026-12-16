@@ -18,11 +18,13 @@ class LibraryImporter(UrlsMixin, AppMixin, UserInterfaceMixin, InvenTreePlugin):
     MAX_VERSION = "1.7.99"
 
     def setup_urls(self):
+        from .guided import GuidedImport
         from .library_import import LibraryImport
         from .repeat import RepeatImport
 
         return [
             path("import/", LibraryImport.as_view(), name="ikli-import"),
+            path("guided/", GuidedImport.as_view(), name="ikli-guided"),
             path("repeat/", RepeatImport.as_view(), name="ikli-repeat"),
         ]
 

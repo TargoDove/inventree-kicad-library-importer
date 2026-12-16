@@ -1,6 +1,8 @@
 # Repeat imports · 0.3.0
 
-Use this workflow for existing parts after rehearsing on a private copy. Start with the [installation guide](installation.md), install the verified 0.3.0 wheel on all processes and run migrations with plugin apps and URLs enabled. Check migration 0003_repeat_import. The released 0.2.0 wheel cannot open these reviews.
+From 0.4.0, use [guided migration](guided.md) for existing legacy records.
+
+Use this workflow for existing parts after rehearsing on a private copy. Start with the [installation guide](installation.md), install the verified wheel for your version (0.3.0 or later) on all processes and run migrations with plugin apps and URLs enabled. Check migration 0003_repeat_import. The released 0.2.0 wheel cannot open these reviews.
 
 ## Before the first comparison
 

@@ -8,3 +8,7 @@ Use a fresh test instance. These names and order codes are fictional. Download b
 4. Give the demonstrator [catalogue and shared profile permissions](../docs/installation.md). Follow the [walkthrough](../docs/usage_guide.md).
 
 Expect four rule matches, one unmatched base and one excluded connection. One match lacks a valid manufacturer. The two capacitors should produce one update and one creation, then two unchanged rows. Include R-10k on the second pass to create a resistor. Subsequent previews of the three valid parts should be unchanged. Reuse the saved set. To start from scratch, restore a disposable snapshot from just before step 4.
+
+## Guided migration (0.4.0)
+
+Start with the [practice instructions](../docs/guided.md#practice) before creating the database. Keep [Practice.kicad_sym](Practice.kicad_sym) beside [seed_guided.py](seed_guided.py). The setup writes synthetic records only on a database named ikli_practice. No script is needed for the original mixed-library example.

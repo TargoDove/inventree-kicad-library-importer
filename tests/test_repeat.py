@@ -383,3 +383,102 @@ class RepeatTests(TestCase):
         )
         with self.assertRaises(ValueError):
             self.accept(later, "take")
+
+    def guided(self, dirty=False):
+        import hashlib
+        from functools import partial
+
+        from inventree_kicad_library_importer.guided import LEGACY, review
+        from inventree_kicad_library_importer.models import ImportProfileSet
+
+        self.profile.configuration["rules"] = dict(
+            enabled=True, mode="ANY", conditions=[["Symbol name", "Equals", "A"]]
+        )
+        self.profile.save()
+        group = ImportProfileSet.objects.create(name="Technical")
+        group.profiles.add(self.profile)
+        raw = ("(kicad_symbol_lib " + symbol(desc="Local") + ")").encode()
+        self.part.metadata = {
+            LEGACY: dict(
+                source_id="Lab:A",
+                library_id="Lab",
+                mpn="ABC-01",
+                manufacturer="Test Foundry",
+                dirty_source=dirty,
+                source_sha256=hashlib.sha256(raw).hexdigest(),
+                part_fields={"description": "Local"},
+            )
+        }
+        self.part.save()
+        return partial(review, self.u, group.pk, "Lab", "a" * 40, raw, self.profile.pk)
+
+    def test_guided_read_only_and_replay(self):
+        run = self.guided()
+        row = run()["rows"]["A"]
+        self.assertFalse(self.lib.sourcesnapshot_set.exists())
+        self.assertEqual(row["status"], "Adopt history")
+        batch = {"A": row["token"]}
+        self.assertEqual(run(batch, "Verified", True)["writes"], 0)
+        self.assertEqual(run()["rows"]["A"]["status"], "Already linked")
+        with self.assertRaises(ValueError):
+            run(batch, "Repeat", True)
+        self.assertEqual(ReviewEvent.objects.count(), 1)
+
+    def test_guided_requires_new_baseline_consent(self):
+        run = self.guided(True)
+        row = run()["rows"]["A"]
+        self.assertEqual(row["status"], "New baseline")
+        batch = {"A": row["token"]}
+        with self.assertRaises(ValueError):
+            run(batch, "Verified", True)
+        self.assertFalse(SourceEntry.objects.exists())
+        self.assertEqual(run(batch, "Verified", True, True)["writes"], 0)
+        self.part.refresh_from_db()
+        self.assertEqual(self.part.description, "Local")
+
+    def test_guided_stale_or_forged(self):
+        from django.core.signing import BadSignature
+
+        run = self.guided()
+        token = run()["rows"]["A"]["token"]
+        with self.assertRaises(BadSignature):
+            run({"A": token + "x"}, "Verified", True)
+        self.part.description = "Edited"
+        self.part.save()
+        self.assertEqual(run()["rows"]["A"]["status"], "Blocked")
+        with self.assertRaises(ValueError):
+            run({"A": token}, "Verified", True)
+        self.assertFalse(SourceEntry.objects.exists())
+
+    def test_guided_permission(self):
+        run = self.guided()
+        self.u.is_active = False
+        with self.assertRaises(PermissionDenied):
+            run()
+
+    def test_guided_preserves_catalogue_fields(self):
+        from inventree_kicad_library_importer.guided import verify
+
+        rec = dict(
+            manufacturer="M",
+            mpn="1",
+            parameters={"Ordering Code Conditions": "Standard"},
+            part_fields={"description": "One"},
+        )
+        protected = dict(
+            owner="Catalogue", incoming=value("Standard"), current=value("Standard")
+        )
+        plan = dict(
+            target=1,
+            links=[dict(entry=None, source=dict(identity=["M", "1"]))],
+            fields={
+                "description": dict(
+                    owner="Shared review", incoming=value("One"), current=value("One")
+                ),
+                "parameter:Ordering Code Conditions": protected,
+            },
+        )
+        verify(plan, rec, 1)
+        protected["current"] = value("Revised")
+        with self.assertRaises(ValueError):
+            verify(plan, rec, 1)

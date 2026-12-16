@@ -1,6 +1,6 @@
 # From a symbol library to reviewed parts
 
-For the local 0.3.0 build see [repeat imports, permissions and recovery](repeat.md).
+For existing legacy ownership start with [guided migration](guided.md) in 0.4.0. For later changes see [repeat imports, permissions and recovery](repeat.md).
 
 For the 0.2.0 features see the [mixed library workshop](workshop.md). When overriding a profile or category in automatic mode, enter a reason before preview.
 

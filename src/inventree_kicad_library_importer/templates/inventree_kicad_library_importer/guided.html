@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guided migration · KiCad</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#173147;font:16px/1.5 system-ui}
+main{max-width:1060px;margin:auto;padding:26px 16px}
+h1,h2,p{margin:0 0 .6rem}h2{font-size:21px}a{color:#00685e}
+section{background:white;border:1px solid #cfdee4;border-radius:14px;margin:18px 0;padding:22px}
+input:not([type=checkbox]),select,button{font:inherit;max-width:100%;border:1px solid #86a1ac;border-radius:7px;padding:9px;background:white;color:inherit}
+[hidden]{display:none!important}label{display:block;margin:10px 0}input:not([type=checkbox]),select{display:block;width:100%}
+button{cursor:pointer;background:#00685e;color:white;border:none;margin:5px 6px 5px 0;padding:10px 17px}button:disabled{opacity:.5;cursor:default}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+summary{cursor:pointer;padding:9px 0;font-weight:600}details{border-top:1px solid #d8e2e7;padding:5px}
+#status{font-weight:600}#report,small,#status,li{overflow-wrap:anywhere}
+#summary{background:#e6f4f0;padding:12px;border-radius:6px}
+small{display:block;color:#395569}fieldset{border:0;padding:0;margin:0;min-width:0}
+</style></head><body><main>
+<a href="../repeat/">← Repeat imports</a>
+<h1>Guided migration</h1>
+<p>Compare legacy ownership with KiCad and InvenTree. This tool records links and accepted values only. It leaves catalogue data and the original ownership records intact.</p>
+<form id="source">{% csrf_token %}
+<section><fieldset id="inputs"><h2>1 · Identify the source</h2>
+<label>Original library name<input required name="library" maxlength="120" placeholder="Workshop"></label>
+<label>Technical profile set<select required name="group"><option value="">Choose exact symbol rules</option>{% for item in sets %}<option value="{{item.pk}}">{{item.name}}</option>{% endfor %}</select></label>
+<label>Clean Git commit<input name="commit" required pattern="[0-9a-f]{40}([0-9a-f]{24})?" placeholder="Full commit hash"></label>
+<label>KiCad library<input name="file" type="file" required accept=".kicad_sym"></label>
+<button>Compare without saving</button></fieldset></section></form>
+<p id="status" role="status"></p>
+<section id="report" hidden><h2>2 · Check the evidence</h2>
+<p id="summary"></p><small id="sha"></small>
+<p>Adopt history uses matching legacy evidence. New baseline starts from a clean file because the old checkout had local changes. Review differences separately.</p>
+<button id="download">Download review</button>
+<div id="rows"></div></section>
+<section id="save" hidden><h2>3 · Record a reviewed batch</h2>
+<p>Choose one profile and one route per batch. Each batch commits together. Rerun the comparison to resume.</p>
+<p id="count"></p>
+<label>Decision reason<input id="reason" maxlength="500"></label>
+<label><input type="checkbox" id="confirmed"> I independently verified the clean checkout, commit and file SHA-256.</label>
+<label id="freshLabel" hidden><input type="checkbox" id="fresh"> Establish new baselines for these drawings. The old checkout is unverified.</label>
+<button id="apply" disabled>Record selected baselines</button></section>
+<ol id="receipts" aria-live="polite"></ol>
+<script>
+const $=id=>document.getElementById(id), node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+let list=[],scope,chosen=[],busy=false;
+function clearReview(){
+ $('report').hidden=$('save').hidden=true;
+ $('rows').replaceChildren();$('reason').value='';$('fresh').checked=$('confirmed').checked=false;
+ list=[];chosen=[];$('status').textContent='';$('apply').disabled=true;
+}
+async function send(action,extra={}){
+ const form=new FormData($('source'));
+ form.set('action',action);
+ for(const [k,v] of Object.entries(extra))form.set(k,v);
+ const res=await fetch(location.pathname,{method:'POST',headers:{'X-CSRFToken':form.get('csrfmiddlewaretoken')},body:form});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||data.detail||'Review failed');
+ return data;
+}
+function update(){
+ chosen=list.filter(r=>r.box?.checked);
+ const first=chosen[0];
+ for(const r of list)if(r.box)r.box.disabled=busy||!!first&&(r.id!==first.id||r.status!==first.status);
+ $('count').textContent=first?chosen.length+' selected · '+first.profile+' · '+first.status:'No parts selected';
+ const fresh=first?.status==='New baseline';
+ $('freshLabel').hidden=!fresh;
+ $('apply').disabled=busy||!first||!$('reason').value.trim()||!$('confirmed').checked||fresh&&!$('fresh').checked;
+}
+function display(){
+ const counts=new Map();
+ for(const r of list){
+ counts.set(r.status,(counts.get(r.status)||0)+1);
+ const row=node('details',''),title=node('summary',r.key+' · '+r.status);
+ row.append(title,node('small',[r.profile,r.part?'Part #'+r.part:'',r.title,...(r.identity||[]),r.detail].filter(Boolean).join(' · ')));
+ for(const [field,v] of Object.entries(r.fields||{}))row.append(node('div',field+' ('+v.owner+') — '+(v.state==='value'?v.text:'('+v.state+')')));
+ if(r.token){
+ const label=node('label',' Select '+r.key);r.box=node('input','');r.box.type='checkbox';r.box.onchange=()=>{$('confirmed').checked=$('fresh').checked=false;update()};label.prepend(r.box);row.append(label);
+ }
+ $('rows').append(row);
+ }
+ $('summary').textContent=Array.from(counts,([k,v])=>k+' '+v).join('   ·   ');
+ $('sha').textContent='SHA-256 '+scope.sha;
+ $('report').hidden=false;$('save').hidden=!list.some(r=>r.token);
+ update()
+}
+$('source').oninput=clearReview;
+$('source').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;clearReview();busy=true;
+ const run=async(action,opts)=>{ $('inputs').disabled=false;const p=send(action,opts);$('inputs').disabled=true;return p };
+ try{
+ $('status').textContent='Checking ownership…';scope=await run('scan');
+ for(const [i,id] of scope.profiles.entries()){
+ $('status').textContent='Comparing profile '+(i+1)+' of '+scope.profiles.length;
+ const batch=await run('review',{profile:id});
+ if(batch.sha!==scope.sha)throw Error('File changed');
+ for(const [key,row] of Object.entries(batch.rows))list.push({key,id,profile:batch.profile,...row});
+ }
+ for(const key of scope.outside)list.push({key,status:'Outside profile set'});
+ for(const key of scope.unowned)list.push({key,status:'Unowned'});
+ $('status').textContent='Comparison complete. Nothing saved.';display()
+ }catch(err){$('status').textContent=err.message}finally{$('inputs').disabled=false;busy=false;update()}
+};
+$('save').oninput=update;
+$('download').onclick=()=>{
+ const a=node('a','');a.download='migration-review.json';
+ const source=new FormData($('source'));
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({library:source.get('library'),commit:source.get('commit'),sha:scope.sha,rows:list.map(({box,token,...data})=>data)},null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+$('apply').onclick=async()=>{
+ if(busy||$('apply').disabled||!confirm('Record '+chosen.length+' baselines? This creates persistent links and review history.'))return;
+ busy=true;update();
+ try{
+ const response=send('apply',{profile:chosen[0].id,selection:JSON.stringify(Object.fromEntries(chosen.map(r=>[r.key,r.token]))),reason:$('reason').value,confirmed:$('confirmed').checked?'yes':'',fresh:$('fresh').checked?'yes':''});
+ $('inputs').disabled=true;$('save').inert=true;
+ const data=await response;
+ $('receipts').prepend(node('li',data.parts+' recorded · '+data.writes+' catalogue writes · '+data.receipt));
+ for(const r of chosen){r.status='Already linked';delete r.token;delete r.box}
+ $('rows').replaceChildren();$('reason').value='';$('confirmed').checked=$('fresh').checked=false;
+ display();$('status').textContent='Batch saved. Continue or compare again to verify.';
+ }catch(err){clearReview();$('status').textContent=err.message+' Compare again before continuing.'}
+ finally{busy=false;update();$('save').inert=false;$('inputs').disabled=false;$('status').scrollIntoView()}
+}
+</script></main></body></html>

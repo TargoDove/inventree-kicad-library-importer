@@ -47,7 +47,7 @@ Capture new PNGs in a fresh browser profile at 1330 Ãƒâ€” 930 using only 
 
 ## Release process
 
-The testpypi-0.3.0 tag builds and tests one distribution pair for TestPyPI. Verify both SHA-256 digests independently against the CI output, download and test the wheel on clean and upgraded instances. Pin both verified hashes in the production workflow before tagging the approved release. It downloads those exact TestPyPI files, verifies hashes, publishes via trusted publishing and verifies PyPI before creating release assets. Never move a published tag.
+The testpypi-0.4.0 tag builds and tests one distribution pair for TestPyPI. Verify both SHA-256 digests independently against the CI output, download and test the wheel on clean and upgraded instances. Pin both verified hashes in the production workflow before tagging the approved release. It downloads those exact TestPyPI files, verifies hashes, publishes via trusted publishing and verifies PyPI before creating release assets. Never move a published tag.
 
 ## Rule format
 

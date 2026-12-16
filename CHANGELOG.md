@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · Unreleased
+
+- Compare legacy KiCad ownership, technical profile rules and catalogue values before linking parts.
+- Review one profile and route at a time. Keep matching catalogue-owned fields protected and require separate consent for new baselines.
+- Export a private review, record zero-write receipts and resume after a partial migration. No additional database migration since 0.3.0.
+
 ## 0.3.0
 
 - Track source libraries, revisions, reviewed identities and variant footprints.
