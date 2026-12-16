@@ -18,7 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from users.permissions import check_user_permission
 
-from .profiles import profile_action
+from .profiles import ImportProfile, ImportProfileSet, profile_action
 from .symbols import scan
 
 logger = logging.getLogger(__name__)
@@ -63,6 +63,35 @@ def validate_source(row):
         raise ValidationError("Invalid description")
 
 
+def check_context(context, lock):
+    """Check the revisions of every profile considered, including losing rules."""
+    if not isinstance(context, dict) or context.get("mode") not in ("auto", "single"):
+        raise ValueError("Invalid mapping context")
+    profiles = ImportProfile.objects.all()
+    sets = ImportProfileSet.objects.all()
+    if lock:
+        sets = sets.select_for_update()
+        profiles = profiles.select_for_update()
+    key = context.get("set")
+    selected = context.get("selected")
+    if type(selected) is not int or not 0 < selected <= 2147483647:
+        raise ValueError("Invalid profile")
+    if key is not None:
+        if type(key) is not int or not 0 < key <= 2147483647:
+            raise ValueError("Invalid profile set")
+        group = sets.get(pk=key)
+        if group.revision != context.get("revision"):
+            raise ValueError("Profile set changed. Reload and review again.")
+        profiles = profiles.filter(profile_sets=group)
+    elif context["mode"] == "single":
+        profiles = profiles.filter(pk=selected)
+    versions = dict(profiles.order_by("pk").values_list("pk", "revision"))
+    if selected not in versions or context.get("profiles") != {
+        str(k): v for k, v in versions.items()
+    }:
+        raise ValueError("Mapping profiles changed. Reload and review again.")
+
+
 def inspect_row(user, row, *, lock=False):
     """Resolve the same identity, fields and permissions at both review and commit."""
 
@@ -82,6 +111,9 @@ def inspect_row(user, row, *, lock=False):
     )
     if len(links) > 1:
         raise ValueError("Multiple parts match this manufacturer and MPN")
+    context = row.get("context")
+    if context is not None:
+        check_context(context, lock)
     category = query(PartCategory.objects).get(pk=row["category"], structural=False)
     if links:
         part = query(Part.objects).get(pk=links[0].part_id)

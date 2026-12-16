@@ -1,5 +1,5 @@
 const automatic = () => byId('mode').value === 'auto';
-function addCondition([field,op,expected] = ['Reference','Equals','']) {
+function addCondition([field,op,expected] = ['Reference','Equals',''], parent=byId('conditions')) {
     const line = element('p');
     const key = element('input');
     key.setAttribute('list','sources');
@@ -13,22 +13,69 @@ function addCondition([field,op,expected] = ['Reference','Equals','']) {
     operator.onchange = () => { value.hidden = operator.value.startsWith('Property '); };
     operator.onchange();
     const remove = element('button','Remove condition');
-    remove.onclick = () => line.remove();
+    remove.onclick = () => {line.remove(); example();};
     line.append(key,operator,value,remove);
-    byId('conditions').append(line);
+    parent.append(line);
+}
+let versionTwo=false;
+const newKey=()=>crypto.randomUUID?.() || 'g'+Math.random().toString(36).slice(2);
+function addGroup(parent, group={mode:'ANY',conditions:[['Reference','Equals','']]}) {
+    const box=element('fieldset');
+    box.dataset.id=group.id || newKey();
+    const mode=select('Group mode',[['ALL','ALL'],['ANY','ANY']],'Choose mode');
+    mode.value=group.mode;
+    const lines=element('div');
+    const add=element('button','Add condition'), nest=element('button','Add subgroup'), remove=element('button','Remove group');
+    add.onclick=()=>{addCondition(undefined,lines);example();};
+    nest.onclick=()=>{addGroup(lines);example();};
+    remove.onclick=()=>{box.remove();example();};
+    box.append(element('legend','Condition group'),mode,add,nest,remove,lines);
+    parent.append(box);
+    for(const item of group.conditions) Array.isArray(item)?addCondition(item,lines):addGroup(lines,item);
+    nest.disabled=box.closest('fieldset fieldset fieldset')!==null;
 }
 function readRules() {
-    return {enabled:byId('enabled').checked, priority:byId('priority').valueAsNumber,
-        mode:byId('matchMode').value, conditions:Array.from(byId('conditions').children,
-            line=>Array.from(line.querySelectorAll('input,select'), input=>input.hidden?'':input.value))};
+    function nodes(parent) {
+        return Array.from(parent.children, line=>line.tagName==='FIELDSET'?
+            {id:line.dataset.id, mode:line.querySelector('select').value, conditions:nodes(line.lastElementChild)}:
+            Array.from(line.querySelectorAll('input,select'),input=>input.hidden?'':input.value));
+    }
+    const root=byId('conditions'), exclude=byId('exclude').value.trim();
+    const rules={enabled:byId('enabled').checked,priority:byId('priority').valueAsNumber,
+        mode:byId('matchMode').value,conditions:nodes(root)};
+    if(versionTwo || exclude || root.querySelector('fieldset')) Object.assign(rules,{id:root.dataset.id,version:2,exclude});
+    return rules;
 }
+function validRules(rules) {
+    let count=0;
+    function valid(group,depth){
+        return depth<=4 && (group.conditions.length || depth===1&&!rules.enabled) && group.conditions.every(item=>{
+            if (!Array.isArray(item)) return valid(item,depth+1);
+            const [k,op,v]=item;
+            return ++count<=32 && k.trim() && op && (op.startsWith('Property ')||v.trim());
+        });
+    }
+    return Number.isInteger(rules.priority)&&rules.priority>=0&&rules.priority<=9999&&valid(rules,1);
+}
+function example(){
+    const sample=data?.symbols.find(r=>r.name===byId('sample').value);
+    const rules=readRules();
+    byId('example').textContent=!sample?'Scan a library to try a symbol.':!validRules(rules)?'Complete each condition.':
+        evaluateRules(sample,[{name:'Draft',configuration:{rules}}]).explanation;
+}
+byId('rulesPanel').addEventListener('input',example);
+byId('group').onclick=()=>{addGroup(byId('conditions'));example();};
 function loadRules() {
     const rules = currentProfile()?.configuration.rules;
     byId('enabled').checked = !!rules?.enabled;
     byId('priority').value = rules?.priority ?? 50;
     byId('matchMode').value = rules?.mode || 'ALL';
     byId('conditions').replaceChildren();
-    rules?.conditions.forEach(addCondition);
+    versionTwo=rules?.version===2;
+    byId('conditions').dataset.id=rules?.id || newKey();
+    byId('exclude').value=rules?.exclude||'';
+    for(const item of rules?.conditions||[]) Array.isArray(item)?addCondition(item):addGroup(byId('conditions'),item);
+    example();
     byId('saveRules').disabled = !currentProfile();
 }
 byId('condition').onclick = () => addCondition();
@@ -62,15 +109,19 @@ function classify() {
         override.options[0].textContent='Use default';
         override.value = '';
         tr.cells[5].hidden = !automatic();
-        if (!automatic()) {check.disabled = !!symbol.error; continue;}
+        if (!automatic()) {override.disabled=false;check.disabled = !!symbol.error; continue;}
         choice.result = evaluateRules(symbol,active);
         choice.pick = select('Profile for '+symbol.name,options,'Choose profile');
         choice.pick.value = choice.result.profile?.id || '';
-        choice.pick.disabled = !!symbol.error;
-        choice.pick.onchange = () => {override.value=''; check.checked=false; choice.done=false;};
+        choice.pick.disabled = choice.result.status==='Excluded';
+        override.disabled=choice.pick.disabled;
+        choice.note=element('input');
+        choice.note.placeholder='Reason for override';
+        choice.note.setAttribute('aria-label','Reason for '+symbol.name);
+        choice.pick.onchange = () => {choice.note.value='';override.value=''; check.checked=false; choice.done=false;};
         override.onchange = () => {choice.done=false;};
         choice.label = element('div');
-        tr.cells[5].replaceChildren(choice.pick,choice.label);
+        tr.cells[5].replaceChildren(choice.pick,choice.label,choice.note);
         addExplanation(choice);
     }
     refresh();
@@ -83,6 +134,10 @@ function autoRefresh(filter) {
         c.state = c.profile ? c.profile.id===c.result.profile?.id?'Matched':'Override' : c.result.status;
         c.row = null;
         c.problem = '';
+        c.peers=[];
+        if(c.override.value && c.profile) c.state='Override';
+        c.note.hidden=c.state!=='Override';
+        if(c.note.hidden)c.note.value='';
         if (!c.profile && c.state==='Matched') c.state='Unmatched';
         if (c.profile && !c.symbol.error) {
             try {
@@ -93,7 +148,10 @@ function autoRefresh(filter) {
             } catch(error) {c.problem=error.message; c.state='Invalid';}
         }
     }
-    for (const group of groups.values()) if (group.length>1) for (const c of group) c.state='Duplicate';
+    for (const group of groups.values()) if (group.length>1) for (const c of group) {
+        c.state='Duplicate';
+        c.peers=group.map(x=>x.symbol.name);
+    }
     for (const c of choices) {
         const {tr,symbol,row,state} = c;
         c.check.disabled = testing || !row;
@@ -103,7 +161,7 @@ function autoRefresh(filter) {
         const number = row?.mpn || symbol.fields[cfg?.mpn || 'Manufacturer Part Number'] || '';
         tr.cells[2].textContent = maker;
         tr.cells[3].textContent = number;
-        c.label.textContent = (c.problem || state) + (c.done?' · Reviewed':'');
+        c.label.textContent = (c.problem || c.result.reason || state)+(c.peers.length?' · '+c.peers.join(' / '):'') + (c.done?' · Reviewed':'');
         c.override.options[0].textContent = c.profile?.configuration.category || 'Use default';
         tr.hidden = !!((c.done && byId('hideDone').checked) || (byId('family').value && c.pick.value!==byId('family').value) ||
             (byId('state').value && state!==byId('state').value) ||
@@ -149,6 +207,13 @@ function reportMatches() {
         summary.append(button,' ');
     }
     summary.append(element('p','Counts cover the whole file. Bulk selection includes components outside the KiCad BOM and skips duplicates and overrides. Review one footprint per manufacturer and MPN.'));
+    const download=element('button','Download classification JSON');
+    download.className='secondary';
+    download.onclick=()=>downloadReview({version:2,testing,
+        set:currentSet()?.name,setRevision:currentSet()?.revision,
+        counts:Object.fromEntries(states.map(state=>[state,choices.filter(c=>c.state===state).length])),
+        rows:choices.map(c=>({...reviewDetails(c),manufacturer:c.row?.manufacturer,mpn:c.row?.mpn,problem:c.problem}))});
+    summary.append(download);
     if (testing) {
         const close=element('button','End rule test');
         close.onclick=()=>{testing=false;loadRules();classify();};
@@ -164,9 +229,7 @@ byId('testRules').onclick=()=>{
     if (!data || !currentProfile()) return report(Error('Scan a library and choose a saved profile to test.'));
     if (!activeProfiles().includes(currentProfile())) return report(Error('Choose a profile in this set.'));
     const rules=readRules();
-    if (!Number.isInteger(rules.priority) || rules.priority<0 || rules.priority>9999 ||
-        rules.conditions.length>32 || (rules.enabled && !rules.conditions.length) ||
-        rules.conditions.some(([k,op,v])=>!k.trim()||!op||(!op.startsWith('Property ')&&!v.trim())))
+    if (!validRules(rules))
         return report(Error('Check priority and complete each condition.'));
     statusLine.textContent='';
     byId('mode').value='auto';

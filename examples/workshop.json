@@ -1,0 +1,101 @@
+{
+  "format": "kicad-profile-set",
+  "version": 2,
+  "name": "Workshop • mixed components",
+  "profiles": [
+    {
+      "name": "Workshop capacitors",
+      "configuration": {
+        "manufacturer": "Manufacturer",
+        "mpn": "MPN",
+        "description": "Description",
+        "category": "Capacitors",
+        "mappings": [
+          [
+            "Voltage",
+            "Rated voltage"
+          ]
+        ],
+        "rules": {
+          "version": 2,
+          "id": "ceramics",
+          "exclude": "",
+          "enabled": true,
+          "priority": 80,
+          "mode": "ALL",
+          "conditions": [
+            ["MPN", "Property has a value", ""],
+            [
+              "Reference",
+              "Equals",
+              "C"
+            ],
+            {
+              "id": "package-or-description",
+              "mode": "ANY",
+              "conditions": [
+                [
+                  "Footprint",
+                  "Contains",
+                  "SmallCap"
+                ],
+                [
+                  "Description",
+                  "Contains",
+                  "ceramic"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Workshop resistors",
+      "configuration": {
+        "manufacturer": "Manufacturer",
+        "mpn": "MPN",
+        "description": "Description",
+        "category": "Resistors",
+        "mappings": [],
+        "rules": {
+          "enabled": true,
+          "mode": "ALL",
+          "priority": 50,
+          "conditions": [
+            [
+              "Symbol name",
+              "Starts with",
+              "R-"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Workshop examples",
+      "configuration": {
+        "manufacturer": "Manufacturer",
+        "mpn": "MPN",
+        "description": "Description",
+        "category": "Resistors",
+        "mappings": [],
+        "rules": {
+          "version": 2,
+          "id": "examples",
+          "enabled": true,
+          "priority": 0,
+          "mode": "ANY",
+          "exclude": "Training template, not a catalogue item",
+          "conditions": [
+            [
+              "Symbol name",
+              "Starts with",
+              "EXAMPLE-"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

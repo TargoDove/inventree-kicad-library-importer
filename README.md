@@ -1,12 +1,16 @@
 # InvenTree KiCad Library Importer
 
-[![PyPI](https://img.shields.io/pypi/v/inventree-kicad-library-importer)](https://pypi.org/project/inventree-kicad-library-importer/) ![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/inventree-kicad-library-importer)](https://pypi.org/project/inventree-kicad-library-importer/) ![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-blue) ![InvenTree 1.7.6 tested](https://img.shields.io/badge/tested-InvenTree%201.7.6-006458) [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Bring selected symbols from a native KiCad library into InvenTree, even if they have never appeared in a schematic. Review proposed changes side by side and choose which ones to apply.
 
 ![Live preview showing a 16 V to 25 V correction and a second capacitor ready for creation](docs/images/preview.png)
 
 Use this when building a catalogue from a shared symbol library, filling gaps in existing parts or checking a changed rating before a repeat import. The independent [KiCad HTTP library plugin](https://github.com/afkiwers/inventree_kicad) serves InvenTree data to KiCad. This importer reads in the other direction and can run alone or alongside it.
+
+## Try the 0.2.0 workshop
+
+[Classify a mixed library](docs/workshop.md) with nested conditions and explicit exclusions. Review duplicate footprints and download a JSON summary before deciding whether to apply. Use the 0.2.0 build for this walkthrough. The published 0.1.0 release supports the original examples.
 
 ## What you can do
 

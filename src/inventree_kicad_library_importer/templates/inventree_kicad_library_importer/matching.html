@@ -12,20 +12,27 @@ const operators = {
 
 function evaluateRules(symbol, profiles) {
     if (symbol.error) return {status:'Excluded', explanation:symbol.error};
-    const hits = [];
-    const notes = [];
+    const hits = [], notes = [];
+    function test(group) {
+        const children = group.conditions.map(item => {
+            if (!Array.isArray(item)) return test(item);
+            const [field, op, expected] = item;
+            const actual = field === 'Symbol name' ? symbol.name :
+                Object.hasOwn(symbol.fields, field) ? symbol.fields[field] : undefined;
+            const pass = actual !== undefined && operators[op](actual.toLowerCase(),expected.toLowerCase());
+            return {pass, text:(pass?'✓ ':'× ')+item.join(' ')};
+        });
+        return {pass: group.mode === 'ALL' ? children.every(r=>r.pass) : children.some(r=>r.pass),
+            text: group.mode+' ('+children.map(r=>r.text).join(', ')+')'};
+    }
     for (const profile of profiles) {
         const rules = profile.configuration.rules;
         if (!rules?.enabled) continue;
-        const tests = rules.conditions.map(([field, op, expected]) => {
-            const actual = field === 'Symbol name' ? symbol.name :
-                Object.hasOwn(symbol.fields, field) ? symbol.fields[field] : undefined;
-            return actual !== undefined && operators[op](actual.toLowerCase(), expected.toLowerCase());
-        });
-        const pass = rules.mode === 'ALL' ? tests.every(Boolean) : tests.some(Boolean);
-        if (pass) hits.push(profile);
-        notes.push(profile.name + ' (' + rules.priority + ', ' + rules.mode + ') ' +
-            rules.conditions.map((parts,i) => (tests[i] ? '✓ ' : '× ') + parts.join(' ')).join(', '));
+        const r = test(rules);
+        if (r.pass && rules.exclude) return {status:'Excluded',
+            explanation:profile.name+' · '+rules.exclude+' · '+r.text, reason:rules.exclude};
+        if (r.pass) hits.push(profile);
+        notes.push(profile.name+' · '+rules.priority+' · '+r.text);
     }
     const highest = Math.max(...hits.map(p => p.configuration.rules.priority));
     const winners = hits.filter(p => p.configuration.rules.priority === highest);

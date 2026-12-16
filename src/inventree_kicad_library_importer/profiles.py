@@ -34,6 +34,64 @@ def profile_list(user):
 
 
 def validate_rules(rules):
+    """Accept legacy triplets or a bounded v2 decision tree."""
+    if not isinstance(rules, dict) or "version" not in rules:
+        return _validate_flat(rules)
+    if (
+        type(rules["version"]) is not int
+        or rules["version"] != 2
+        or set(rules)
+        != {"version", "id", "enabled", "priority", "conditions", "mode", "exclude"}
+    ):
+        raise ValueError("Unsupported rule version or fields")
+    reason = rules["exclude"]
+    if (
+        not isinstance(reason, str)
+        or len(reason) > 200
+        or reason
+        and not reason.strip()
+    ):
+        raise ValueError("Enter an exclusion reason of up to 200 characters")
+    seen = set()
+    flat = []
+
+    def visit(group, depth):
+        key = group.get("id")
+        children = group.get("conditions")
+        if (
+            depth > 4
+            or not isinstance(key, str)
+            or not key.strip()
+            or len(key) > 64
+            or key in seen
+            or len(seen) >= 32
+            or group.get("mode") not in ("ALL", "ANY")
+            or not isinstance(children, list)
+            or len(children) > 32
+            or (depth > 1 and not children)
+        ):
+            raise ValueError("Use unique groups up to four levels deep with ALL or ANY")
+        seen.add(key)
+        for item in children:
+            if isinstance(item, dict):
+                if set(item) != {"id", "mode", "conditions"}:
+                    raise ValueError("Invalid condition group")
+                visit(item, depth + 1)
+            else:
+                flat.append(item)
+
+    visit(rules, 1)
+    _validate_flat(
+        dict(
+            enabled=rules["enabled"],
+            priority=rules["priority"],
+            mode=rules["mode"],
+            conditions=flat,
+        )
+    )
+
+
+def _validate_flat(rules):
     if not isinstance(rules, dict) or set(rules) != {
         "enabled",
         "mode",

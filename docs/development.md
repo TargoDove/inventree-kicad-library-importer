@@ -47,6 +47,10 @@ Capture new PNGs in a fresh browser profile at 1330 Ãƒâ€” 930 using only 
 
 ## Release process
 
-The testpypi-0.1.0 tag records the rehearsal. The v0.1.0 workflow uses the two tested archives, checks their pinned SHA-256 hashes, and publishes through the PyPI trusted publisher. A separate job verifies the files on PyPI and attaches them and SHA256SUMS to the GitHub release. The archives retain the documentation from the rehearsal. The release tag includes updated installation instructions.
+The testpypi-0.2.0 tag builds and tests one distribution pair for TestPyPI. Verify both SHA-256 digests independently against the CI output, download and test the wheel on clean and upgraded instances. Only after approval set repository variables V020_WHEEL_SHA256 and V020_SDIST_SHA256 to those verified values. The protected production workflow for v0.2.0 fails closed without both. It downloads those exact TestPyPI files, verifies hashes, publishes via trusted publishing and verifies PyPI before creating release assets. Never move a published tag.
 
-For future releases, update the version, changelog, documentation, tag triggers and expected hashes. Repeat the TestPyPI rehearsal before promoting a new version. Keep the publishing environment separate from CI and never move a published tag.
+## Rule format
+
+An exported v1 profile keeps flat triplets, priority and ALL or ANY mode. A v2 profile adds rules.version 2, stable root and group IDs and an exclude string. Group objects contain id, mode and conditions. Leaf conditions remain triples of field, operator and comparison value. A maximum of 32 leaves and 32 groups, four levels including the root, applies per profile. A set containing any v2 rule exports version 2. Unsupported versions fail. There is no database migration. See [workshop](workshop.md) for precedence and examples.
+
+Rule matching runs in the browser. It is a classification aid. The server checks the submitted fields, exact target identity, permissions, profile revisions supplied by the UI, and the signed preview against current records before writes. Manual API clients can still submit manually mapped rows. No field ownership history is stored.

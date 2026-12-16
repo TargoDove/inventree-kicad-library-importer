@@ -53,3 +53,24 @@ assert.deepEqual(actual, [
     ['Connection', 'Excluded'],
 ]);
 console.log('Documented library and profile set passed');
+
+const workshop=JSON.parse(fs.readFileSync('examples/workshop.json','utf8'));
+const unseen={name:'Never classified before', fields:{Reference:'C', MPN:'X', Description:'ceramic'}};
+assert.equal(evaluateRules(unseen,workshop.profiles).status,'Matched');
+assert.equal(evaluateRules({...unseen,name:'EXAMPLE-C'},workshop.profiles).status,'Excluded');
+assert.equal(evaluateRules({...unseen,fields:{...unseen.fields,MPN:''}},workshop.profiles).status,'Unmatched');
+assert.equal(evaluateRules({...unseen,fields:{Reference:'C',MPN:'X',Footprint:'A:SmallCap'}},workshop.profiles).status,'Matched');
+assert.equal(evaluateRules(unseen,[...workshop.profiles,workshop.profiles[0]]).status,'Conflict');
+console.log('Nested rules, unseen names, empty fields, exclusions and ties passed');
+
+const workshopRows=JSON.parse(execFileSync('python',['-c',`
+import sys,json
+from pathlib import Path
+sys.path.insert(0,'src')
+from inventree_kicad_library_importer.symbols import scan
+print(json.dumps(scan(Path('examples/workshop.kicad_sym').read_text(encoding='utf8'))))
+`]));
+assert.equal(workshopRows.length,9);
+assert.ok(workshopRows.find(r=>r.name==='New ceramic').inherited.includes('Footprint'));
+assert.deepEqual(workshopRows.map(r=>evaluateRules(r,workshop.profiles).status),
+    ['Unmatched','Matched','Matched','Matched','Excluded','Matched','Matched','Matched','Excluded']);

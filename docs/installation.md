@@ -55,3 +55,7 @@ Export version 1 JSON from experimental builds before switching. Recreate matchi
 Before upgrading export profiles, take a fresh backup, pin the new wheel on all processes and repeat activation checks, migrations, static collection and the sample. There is no earlier standalone release to upgrade from yet.
 
 To roll back a failed schema change, stop writes and restore the matching backup, image and assets together. Restoring the database reverses subsequent catalogue changes too. For removal export profiles, deactivate, remove the package from persistent deployment instructions and all Python environments, then restart. Disabling the plugin does not undo part imports. The plugin does not drop its tables on uninstall. Preserve them for reuse and avoid manual SQL cleanup.
+
+## Upgrade from 0.1.0 to 0.2.0
+
+Back up the database and export v1 sets first. Install the verified 0.2.0 wheel in each server and worker environment using pip install --upgrade with the local wheel path. Restart processes, refresh static assets and reload the importer. Reopen an existing profile and compare a preview before saving changes. Existing profiles require no conversion. New grouped rules or exclusions require v2. To roll back, remove or restore any v2 definitions using the new UI before downgrading, or restore the pre-upgrade backup. Reopen the old UI only after restoring compatible data.

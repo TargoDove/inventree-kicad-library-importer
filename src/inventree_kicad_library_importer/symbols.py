@@ -110,7 +110,11 @@ def scan(text):
             remaining -= sum(len(key) + len(value) for key, value in fields.items())
             if remaining < 0:
                 raise ValueError("Expanded library exceeds the metadata limit")
+            row["inherited"] = [
+                key for key in fields if key not in records[row["name"]]["fields"]
+            ]
             row["fields"] = fields
+            row["bases"] = chain[1:]
             if not fields:
                 row["error"] = "No properties found"
     if not rows:

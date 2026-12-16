@@ -45,6 +45,58 @@ class LibraryImportTests(TestCase):
     def apply(self, *tokens):
         return review_batch(self.user, tokens, True)
 
+    def test_revision_and_rules(self):
+        from inventree_kicad_library_importer.profiles import (
+            ImportProfile,
+            ImportProfileSet,
+            validate_rules,
+        )
+
+        group = {
+            "id": "any",
+            "mode": "ANY",
+            "conditions": [["Reference", "Equals", "C"]],
+        }
+        rules = dict(
+            version=2,
+            id="root",
+            enabled=True,
+            mode="ALL",
+            priority=20,
+            exclude="",
+            conditions=[group],
+        )
+        validate_rules(rules)
+        for changed in [
+            dict(version=3),
+            dict(conditions=[group, group]),
+            dict(conditions=[group["conditions"][0]] * 33),
+            dict(exclude=" "),
+        ]:
+            with self.assertRaises(ValueError):
+                validate_rules({**rules, **changed})
+        p = ImportProfile.objects.create(name="Review", configuration={"rules": rules})
+        g = ImportProfileSet.objects.create(name="Example")
+        g.profiles.add(p)
+        context = {
+            "mode": "auto",
+            "selected": p.pk,
+            "set": g.pk,
+            "revision": g.revision,
+            "profiles": {str(p.pk): p.revision},
+        }
+        row = dict(self.row, context=context)
+        token = self.preview(row)[0]["token"]
+        p.revision += 1
+        p.save()
+        self.assertIn("changed", self.apply(token)[0]["error"])
+        context["profiles"][str(p.pk)] = p.revision
+        token = self.preview(row)[0]["token"]
+        g.revision += 1
+        g.save()
+        self.assertIn("changed", self.apply(token)[0]["error"])
+        self.assertFalse(Part.objects.filter(name=self.row["name"]).exists())
+
     def test_import_action_visibility(self):
         from inventree_kicad_library_importer.plugin import LibraryImporter
 

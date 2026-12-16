@@ -79,6 +79,11 @@ button:not(.secondary) { background:light-dark(#15649a,#176dae) }
 button:enabled:hover { filter:brightness(1.1) }
 .error { color:light-dark(#a12d21,#ff9898) }
 strong { color:light-dark(#116448,#73dfb0) }
+fieldset {border:1px solid #8596a6;border-radius:8px;min-width:0;padding:12px;margin:12px 0}
+#conditions fieldset {border-left:4px solid #3483ba}
+#example {white-space:pre-wrap;overflow-wrap:anywhere}
+#review {overflow-x:auto}
+@media(max-width:650px){input,select,button {max-width:100%} fieldset {padding:5px} #conditions p {display:grid}}
 </style>
 </head>
 <body><main>
@@ -106,7 +111,11 @@ strong { color:light-dark(#116448,#73dfb0) }
 <label>Match <select id="matchMode"><option>ALL</option><option>ANY</option></select> conditions</label>
 <p>Choose Symbol name or type an exact property name. Comparisons ignore case. Higher priority wins.</p>
 <datalist id="sources"></datalist>
+<label>Exclude matches with reason <input id="exclude" maxlength="200" placeholder="Leave empty to classify"></label>
 <div id="conditions"></div>
+<button id="group">Add group</button>
+<label>Try a symbol <select id="sample"></select></label>
+<p id="example" aria-live="polite"></p>
 <button id="condition">Add condition</button>
 <button id="testRules">Test rules against library</button>
 <button id="saveRules">Save rules for selected profile</button>
@@ -251,6 +260,7 @@ function refresh() {
     byId('preview').disabled = !selected || selected > 100;
 }
 function showLibrary() {
+    byId('sample').replaceChildren(...data.symbols.map(x=>new Option(x.name,x.name)));
     document.querySelector('.table-scroll').scrollTo(0,0);
     fields = [...new Set(data.symbols.flatMap(s => Object.keys(s.fields)))].sort().map(key => [key,key]);
     byId('identity').replaceChildren();
@@ -305,9 +315,40 @@ function validateMappings() {
     if (new Set(targets).size !== targets.length || mappings.some(pair => !pair.source.value || !pair.target.value))
         throw Error('Complete each mapping and choose each target parameter only once.');
 }
+function withContext(row,p){
+    if(!p) return row;
+    const g=automatic()?currentSet():null;
+    return {...row, context:{mode:automatic()?'auto':'single',selected:p.id,set:g?.id??null,
+        revision:g?.revision??null,profiles:Object.fromEntries((automatic()?activeProfiles():[p]).map(x=>[x.id,x.revision]))}};
+}
+function reviewDetails(c) {
+    const p=automatic()?c.profile:currentProfile();
+    const fields=c.symbol.fields;
+    const mappings=automatic()?p?.configuration.mappings||[]:mappingsForReport();
+    return {symbol:c.symbol.name, bases:c.symbol.bases||[], profile:p?.name,revision:p?.revision,
+        state:automatic()?c.state:'Manual',set:automatic()?currentSet()?.name:undefined,setRevision:automatic()?currentSet()?.revision:undefined,rule:automatic()?c.result.profile?.name:undefined,
+        reason:automatic()?c.result.explanation:c.symbol.error,override:c.override.value||null,
+        decision:automatic()?c.note.value:'',duplicates:automatic()?c.peers:undefined,
+        properties:mappings.map(([source,target])=>({source,target,
+            state:!Object.hasOwn(fields,source)?'Missing':fields[source].trim()?'Present':'Blank',
+            inherited:c.symbol.inherited?.includes(source)||false})),
+        unmapped:Object.keys(fields).filter(k=>!mappings.some(pair=>pair[0]===k))};
+}
+function mappingsForReport(){return mappings.map(x=>[x.source.value,x.target.selectedOptions[0]?.textContent]);}
+function downloadReview(report){
+    const link=element('a');
+    link.download='kicad-review.json';
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json;charset=utf-8'}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+let lastReview=[];
 function selectedRows() {
     if (testing) throw Error("End rule test before import");
-    if (automatic()) return choices.filter(c=>c.check.checked).map(c=>c.row);
+    const selected=choices.filter(c=>c.check.checked);
+    if(automatic() && selected.some(c=>!c.note.hidden&&!c.note.value.trim())) throw Error('Explain each manual override before preview.');
+    lastReview=selected.map(reviewDetails);
+    if (automatic()) return selected.map(c=>withContext(c.row,c.profile));
     validateMappings();
     return choices.filter(item => item.check.checked).map(({symbol, override}) => {
         const parameters = {};
@@ -318,7 +359,7 @@ function selectedRows() {
         return {
             name: symbol.name, manufacturer: symbol.fields[manufacturer.value],
             mpn: symbol.fields[mpn.value], description: symbol.fields[description.value] || '',
-            category: Number(override.value || category.value) || null, parameters
+            category: Number(override.value || category.value) || null, parameters, context:withContext({},currentProfile()).context
         };
     });
 }
@@ -327,12 +368,29 @@ function showResults(results, applied) {
     const panel = byId('review');
     panel.replaceChildren(element('h2', applied ? 'Import results' : 'Review selected changes'));
     const approvals = new Map();
+    const reportRows=results.map(({name,manufacturer,mpn,action,error,target,fields})=>({
+        ...lastReview.find(c=>c.symbol===name),name,manufacturer,mpn,action,error,target,fields
+    }));
+    const totals={symbols:results.length,existingParts:new Set(results.map(r=>r.target).filter(Boolean)).size,
+        creations:results.filter(r=>['Create','Created'].includes(r.action)).length,
+        errors:results.filter(r=>r.error).length};
+    const download=element('button','Download review JSON');
+    download.className='secondary';
+    download.onclick=()=>downloadReview({version:2,applied,totals,rows:reportRows});
+    panel.append(element('p',totals.symbols+' symbols · '+totals.existingParts+' existing parts · '+totals.creations+' new · '+totals.errors+' errors'),download);
     for (const row of results) {
         const title = element('p');
         title.append(element('strong', row.action || 'Needs review'),
             ' · ' + [row.name, row.manufacturer, row.mpn].filter(Boolean).join(' · '));
         if (row.target) title.append(' · Part #' + row.target);
         panel.append(title);
+        const info=lastReview.find(x=>x.symbol===row.name);
+        if(info?.profile){
+            const detail=element('details');
+            detail.append(element('summary',[info.state,info.profile,'revision '+info.revision,info.decision].filter(Boolean).join(' · ')),
+                element('p',info.reason),element('p',info.properties.map(x=>x.source+' → '+x.target+' ('+x.state+(x.inherited?', inherited':'')+')').join(' · ')));
+            panel.append(detail);
+        }
         if (row.error) {
             const error = element('p', row.error);
             error.className = 'error';
@@ -389,6 +447,9 @@ function showResults(results, applied) {
 byId('upload').onchange = () => {
     clearReview();
     data = null;
+    byId('sample').replaceChildren();
+    byId('example').textContent='';
+    byId('summary').hidden=true;
     updateButtons();
     byId('selection').hidden = byId('options').hidden = true;
     byId('testRules').disabled = true;
@@ -509,7 +570,7 @@ async function manage(action) {
             const file = byId('profileFile').files[0];
             if (!file || file.size > 262144) throw Error('Choose a profile JSON file up to 256 KiB.');
             const parsed = JSON.parse(await file.text());
-            if (parsed?.version !== 1 || typeof parsed.name !== 'string') throw Error('Unsupported profile file.');
+            if (![1,2].includes(parsed?.version) || typeof parsed.name !== 'string') throw Error('Unsupported profile file.');
             payload.configuration = parsed.configuration;
             suggested = parsed.name;
         }
@@ -533,7 +594,7 @@ byId('profileFile').onchange = async event => {
 };
 byId('export').onclick = () => {
     const {name, configuration} = currentProfile();
-    const file = new Blob([JSON.stringify({version: 1, name, configuration}, null, 2)], {type:'application/json'});
+    const file = new Blob([JSON.stringify({version: configuration.rules?.version||1, name, configuration}, null, 2)], {type:'application/json'});
     const link = element('a');
     link.download = name + '.json';
     link.href = URL.createObjectURL(file);

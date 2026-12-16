@@ -38,7 +38,7 @@ async function editSet(action) {
         const file=byId('setFile').files[0];
         if (!file || file.size>2097152) throw Error('Choose a set file up to 2 MiB.');
         const bundle=JSON.parse(await file.text());
-        if (bundle?.format!=='kicad-profile-set' || bundle.version!==1) throw Error('Unsupported profile set');
+        if (bundle?.format!=='kicad-profile-set' || ![1,2].includes(bundle.version)) throw Error('Unsupported profile set');
         payload.profiles=bundle.profiles;
         payload.name=prompt('Import as a new shared set',bundle.name);
         if (!payload.name) return;
@@ -63,7 +63,7 @@ byId('setFile').onchange=async event=>{
 };
 byId('setExport').onclick=()=>{
     const name=currentSet().name;
-    const bundle={format:'kicad-profile-set',version:1,name,
+    const bundle={format:'kicad-profile-set',version:activeProfiles().some(p=>p.configuration.rules?.version===2)?2:1,name,
         profiles:activeProfiles().map(({name,configuration})=>({name,configuration}))};
     const link=element('a');
     link.download=name+'.json';

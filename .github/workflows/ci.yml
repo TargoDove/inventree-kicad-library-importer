@@ -33,7 +33,7 @@ jobs:
             -v "$PWD/tests:/checks:ro" -v "$PWD/dist:/wheels:ro" \
             inventree/inventree:1.7.6 sh /checks/container.sh
       - name: Preserve the exact tested distributions
-        if: github.ref == 'refs/tags/testpypi-0.1.0'
+        if: github.ref == 'refs/tags/testpypi-0.2.0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distributions
