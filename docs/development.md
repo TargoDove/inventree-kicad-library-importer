@@ -47,10 +47,10 @@ Capture new PNGs in a fresh browser profile at 1330 Ãƒâ€” 930 using only 
 
 ## Release process
 
-The testpypi-0.2.0 tag builds and tests one distribution pair for TestPyPI. Verify both SHA-256 digests independently against the CI output, download and test the wheel on clean and upgraded instances. Pin both verified hashes in the production workflow before tagging the approved release. It downloads those exact TestPyPI files, verifies hashes, publishes via trusted publishing and verifies PyPI before creating release assets. Never move a published tag.
+The testpypi-0.3.0 tag builds and tests one distribution pair for TestPyPI. Verify both SHA-256 digests independently against the CI output, download and test the wheel on clean and upgraded instances. Pin both verified hashes in the production workflow before tagging the approved release. It downloads those exact TestPyPI files, verifies hashes, publishes via trusted publishing and verifies PyPI before creating release assets. Never move a published tag.
 
 ## Rule format
 
 An exported v1 profile keeps flat triplets, priority and ALL or ANY mode. A v2 profile adds rules.version 2, stable root and group IDs and an exclude string. Group objects contain id, mode and conditions. Leaf conditions remain triples of field, operator and comparison value. A maximum of 32 leaves and 32 groups, four levels including the root, applies per profile. A set containing any v2 rule exports version 2. Unsupported versions fail. There is no database migration. See [workshop](workshop.md) for precedence and examples.
 
-Rule matching runs in the browser. It is a classification aid. The server checks the submitted fields, exact target identity, permissions, profile revisions supplied by the UI, and the signed preview against current records before writes. Manual API clients can still submit manually mapped rows. No field ownership history is stored.
+Rule matching runs in the browser. It is a classification aid. The server checks the submitted fields, exact target identity, permissions, profile revisions supplied by the UI, and the signed preview against current records before writes. Manual API clients can still submit manually mapped rows. The ordinary route stores no ownership history and refuses updates to linked targets. The separate [repeat review](repeat.md) stores field ownership and auditable receipts.

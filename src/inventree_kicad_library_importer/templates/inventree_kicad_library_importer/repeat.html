@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeat imports · KiCad</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;margin:0;background:#f3f6fa;color:#172d45}
+main{max-width:1160px;margin:2rem auto;padding:0 16px}
+section,article{background:white;border:1px solid #ccd9e6;border-radius:12px;padding:20px;margin:16px 0}
+h1,h2,h3,p{margin:0 0 .75rem}h1{font-size:30px}h2{font-size:21px}
+button,select,input,textarea{max-width:100%;border:1px solid #97adc4;padding:9px;border-radius:6px;font:inherit;margin:4px 0;background:white;color:inherit}
+button,summary{cursor:pointer;font-weight:600}button.primary{background:#125589;color:white}button:disabled{opacity:.55}
+label{display:block}small,summary,a{color:#23597e}summary{padding:8px 0}
+.flex{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.flex>*{min-width:0}
+.flex label{flex:auto}.flex select,.flex input:not([type=checkbox]),textarea{width:100%}
+pre{white-space:pre-wrap;max-height:320px;overflow:auto;background:#f5f7fb;padding:10px}
+#msg{position:sticky;top:0;background:#163652;color:white;padding:10px 16px;border-radius:6px;z-index:1}
+#msg:empty{display:none}button+button{margin-left:8px}article{border-left:5px solid #337aa4;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.2fr repeat(4,1fr) 1.4fr;gap:10px;align-items:start;padding:14px 0;border-top:1px solid #d9e3ed}
+.grid small{display:block}.grid strong{color:#8a4700}.grid span{min-width:0;white-space:pre-wrap}
+@media(max-width:780px){.grid{grid-template-columns:1fr 1fr}.grid>*:first-child,.grid>*:last-child{grid-column:1/-1}article,section{padding:12px}}
+</style></head>
+<body><main>{% csrf_token %}
+<a href="../import/">← Import KiCad symbols</a>
+<h1>Review repeat imports</h1>
+<p>Compare a library with existing catalogue parts. Keep a catalogue correction, accept a KiCad change or return to it later.</p>
+<section><div class="flex"><label>Source library<select id="library"></select></label><label>Mapping profile<select id="profile"></select></label><button type="button" id="register">Register library</button></div>
+<details><summary>Renames, aliases and migration</summary>
+<p>Use JSON to select keys, provide Git evidence, propose renames or scope an alias to one symbol. A legacy adoption records baselines only. Never include credentials.</p>
+<textarea rows="4" id="options" placeholder='{"keys":["New"],"renames":{"New":"Old"},"aliases":{"New":["Manufacturer","Full MPN"]}}'></textarea>
+<button id="export">Export library history</button> <label>Check an exported history on this server<input type="file" id="manifest"></label><pre id="check"></pre></details>
+<div class="flex"><label>KiCad symbol library<input type="file" id="file" accept=".kicad_sym"></label><button class="primary" id="preview">Compare library</button></div>
+<small>Use one mapping per selection. This screen checks exact identities independently of automatic classification. No parts will be created.</small>
+</section>
+<div class="flex"><label>Previous reviews<select id="reviews"></select></label><button id="resume">Resume review</button></div>
+<p id="msg" role="status"></p><div id="plans"></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const el=(parent,tag,text='',cls='')=>{let node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node};
+const request=async(data)=>{
+ const form=data instanceof FormData;
+ const res=await fetch(location.pathname,{method:'POST',headers:{'X-CSRFToken':document.querySelector('[name=csrfmiddlewaretoken]').value,...(form?{}:{'Content-Type':'application/json'})},body:form?data:JSON.stringify(data)});
+ const obj=await res.json();if(!res.ok)throw Error(obj.detail||'Request failed');return obj;
+};
+function run(fn){return async event=>{const btn=event.currentTarget;btn.disabled=true;$('msg').textContent='Checking…';try{await fn();if($('msg').textContent==='Checking…')$('msg').textContent=''}catch(e){$('msg').textContent=e.message}finally{btn.disabled=false}}}
+async function refresh(lib=$('library').value){
+ const data=await request({action:'list'});
+ for(const [id,rows] of [['library',data.libraries],['profile',data.profiles],['reviews',data.reviews]]){
+  let select=$(id),old=select.value;select.replaceChildren();
+  for(const r of rows)select.add(new Option(r.name||[data.libraries.find(x=>x.id===r.library)?.name,new Date(r.created).toLocaleString(),r.digest.slice(0,10)].join(' · '),r.id));
+  if(id==='library'&&lib)select.value=lib;else if(id==='profile'&&old)select.value=old;
+ }
+}
+const show=v=>v?.state==='hash'?'Prior value unavailable (hash)':v?.state==='value'?v.text:v?.state==='blank'?'Blank':v?.state==='missing'?'Missing':'No history';
+function render(s){
+ $('reviews').value=s.id;$('library').value=s.library;$('profile').value=s.evidence.profile;
+ history.replaceState(null,'','?review='+encodeURIComponent(s.id));
+ const root=$('plans'),drafts=new Map();
+ if(root.dataset.snapshot===s.id)for(const old of root.querySelectorAll('article')){const note=old.querySelector('textarea');if(note)drafts.set(old.dataset.pk,[note.value,[...old.querySelectorAll('select')].map(p=>p.value)])}
+ root.dataset.snapshot=s.id;root.replaceChildren();
+ const info=el(root,'section'),e=s.evidence;
+ if(e.unmapped?.length)el(info,'p','Unmapped · '+e.unmapped.join(', '));
+ el(info,'h2',e.source_count+' symbols · '+Object.keys(s.plan).length+' target'+(Object.keys(s.plan).length===1?'':'s')+' · '+e.issues.length+' issues');
+ el(info,'p','Library · '+$('library').selectedOptions[0]?.textContent+' · '+$('profile').selectedOptions[0]?.textContent);
+ el(info,'p',e.order==='Older'?'Older snapshot · comparison only':e.order==='Same'?'Same file as last acceptance':'Unknown revision order · verify before accepting');
+ el(info,'small','SHA-256 '+s.digest.slice(0,14)+' · Git '+(e.commit||'not supplied')+' · upload evidence is unverified');
+ for(const [key,msg] of e.issues)el(info,'p',key+' — '+msg);
+ if(e.missing.length)el(info,'p','Missing from file · '+e.missing.join(', ')+'. Parts retained.');
+ if(e.legacy.length){const details=el(info,'details');el(details,'summary','Legacy evidence · protected fields excluded from writes');el(details,'pre',JSON.stringify(e.legacy,null,2))}
+ for(const [pk,plan] of Object.entries(s.plan)){
+ const box=el(root,'article');box.dataset.pk=pk;el(box,'h2',plan.part_name+' · part #'+pk);
+ const adopted=plan.links.some(l=>l.source.adopt);
+ for(const l of plan.links){
+ const i=l.source;
+ el(box,'p',(l.entry?(i.previous!==i.key?'Rename '+i.previous+' → ':'Linked · '):'New link · ')+i.key+' · '+(i.variant.footprint||'No footprint')+' · '+i.identity.join(' / ')+(JSON.stringify(i.identity)===JSON.stringify(i.primary)?'':' → Alias for '+i.primary.join(' / ')));
+ }
+ const events=s.events.filter(x=>x.target===Number(pk));
+ const done=events.some(x=>x.receipt);
+ let choices={};
+ for(const [field,v] of Object.entries(plan.fields)){
+ const row=el(box,'div','','grid'),head=el(row,'span');
+ el(head,'b',field==='description'?'Description':field.replace('parameter:',''));el(head,'small',v.owner);el(head,'strong',v.state);
+ for(const [label,data] of [['Prior KiCad',v.previous?.source],['Incoming KiCad',v.incoming],['Prior catalogue',v.previous?.target],['Live catalogue',v.current]]){
+ const cell=el(row,'span');el(cell,'small',label);cell.append(show(data));
+ }
+ const pick=el(row,'select');pick.setAttribute('aria-label',field);pick.add(new Option('Choose…',''));pick.add(new Option('Keep catalogue','keep'));
+ if(!adopted&&v.owner!=='Catalogue'&&v.incoming.state==='value'&&!['Unchanged','Converged'].includes(v.state))pick.add(new Option('Take KiCad','take'));
+ if(['Unchanged','Converged'].includes(v.state)||adopted)pick.value='keep';
+ if(done){pick.value=events.find(x=>x.receipt).resolution.choices[field];pick.disabled=true}
+ choices[field]=pick;
+ }
+ const evidence=el(box,'details');el(evidence,'summary','Mapping, source evidence and decisions');el(evidence,'pre',JSON.stringify({plan,events},null,2));
+ for(const x of events)el(box,'p',x.resolution.status+' · '+x.resolution.reason+' · '+(x.resolution.writes||0)+' writes');
+ if(done||e.order==='Older')continue;
+ const reason=el(box,'textarea');reason.placeholder='Reason for this decision';reason.rows=2;
+ if(drafts.has(pk)){const [text,values]=drafts.get(pk);reason.value=text;Object.values(choices).forEach((pick,i)=>pick.value=values[i])}
+ const label=el(box,'label'),confirm=el(label,'input');confirm.type='checkbox';label.append(' I verified the revision, target, variants and identity links.');
+ const send=async defer=>{
+ if(!reason.value.trim())throw Error('Enter a reason');
+ const decision={reason:reason.value,confirmed:confirm.checked};
+ if(!defer){
+ if(!confirm.checked||Object.values(choices).some(x=>!x.value))throw Error('Choose each field and confirm the revision');
+ decision.choices=Object.fromEntries(Object.entries(choices).map(([k,x])=>[k,x.value]));
+ }
+ const result=(await request({action:'resolve',id:s.id,decisions:{[pk]:decision}}))[pk];
+ $('msg').textContent=result.status+' · '+(result.detail||((result.writes||0)+' writes'));
+ if(['Committed','Already committed','Deferred'].includes(result.status))render(await request({action:'resume',id:s.id}));
+ };
+ el(box,'button',adopted?'Adopt without writes':'Accept reviewed part','primary').onclick=run(()=>send(false));
+ el(box,'button','Defer').onclick=run(()=>send(true));
+ }
+}
+$('register').onclick=run(async()=>{const name=prompt('Name for a new, independent library');if(name)await refresh((await request({action:'register',name})).id)});
+$('preview').onclick=run(async()=>{let body=new FormData();if(!$('file').files.length||!$('library').value)throw Error('Choose a library and file');body.append('file',$('file').files[0]);for(const k of ['library','profile','options'])body.append(k,$(k).value||'{}');body.append('action','preview');let review=await request(body);await refresh();render(review)});
+$('resume').onclick=run(async()=>render(await request({action:'resume',id:$('reviews').value})));
+$('export').onclick=run(async()=>{let obj=await request({action:'export',library:$('library').value});let a=document.createElement('a');a.download='library-'+obj.library+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+$('manifest').onchange=run(async()=>{$('check').textContent=JSON.stringify(await request({action:'check',manifest:JSON.parse(await $('manifest').files[0].text())}),null,2)});
+async function start(){
+ $('resume').disabled=true;
+ try{
+ await refresh();
+ let id=new URLSearchParams(location.search).get('review');
+ if(id)render(await request({action:'resume',id}));
+ }finally{$('resume').disabled=false}
+}
+start().catch(e=>$('msg').textContent=e.message);
+</script></body></html>

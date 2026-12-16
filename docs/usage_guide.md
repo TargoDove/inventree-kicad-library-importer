@@ -1,5 +1,7 @@
 # From a symbol library to reviewed parts
 
+For the local 0.3.0 build see [repeat imports, permissions and recovery](repeat.md).
+
 For the 0.2.0 features see the [mixed library workshop](workshop.md). When overriding a profile or category in automatic mode, enter a reason before preview.
 
 Use the [example prerequisites](../examples/README.md), [example_library.kicad_sym](../examples/example_library.kicad_sym) and [example_profiles.json](../examples/example_profiles.json). Nothing in the workflow requires a schematic.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 · Unreleased
+
+- Track source libraries, revisions, reviewed identities and variant footprints.
+- Compare separate baselines and resolve one shared target at a time with retry-safe receipts.
+- Review legacy ownership, inspect portable history and detect stale approvals. Requires migration 0003.
+
+
 ## 0.2.0
 
 - Combine ALL and ANY groups, test a single example and exclude matches with a reason.

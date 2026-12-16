@@ -8,6 +8,10 @@ Bring selected symbols from a native KiCad library into InvenTree, even if they 
 
 Use this when building a catalogue from a shared symbol library, filling gaps in existing parts or checking a changed rating before a repeat import. The independent [KiCad HTTP library plugin](https://github.com/afkiwers/inventree_kicad) serves InvenTree data to KiCad. This importer reads in the other direction and can run alone or alongside it.
 
+## 0.3.0 development preview
+
+[Review repeat imports](docs/repeat.md) on an isolated instance with the development wheel. Compare accepted and live values, preserve separate drawings, resolve differences and export history. The stable 0.2.0 release below covers initial imports and classification.
+
 ## Try the 0.2.0 workshop
 
 [Classify a mixed library](docs/workshop.md) with nested conditions and explicit exclusions. Review duplicate footprints and download a JSON summary before deciding whether to apply.

@@ -1,5 +1,7 @@
 # Install and maintain the importer
 
+For the local 0.3.0 build see [repeat imports, permissions and recovery](repeat.md).
+
 Use a disposable copy first. The tested deployment uses the InvenTree 1.7.6 Docker image, PostgreSQL, Redis, a worker and a static-file proxy. Keep the database, media, configuration, secret key and collected static files persistent. Back up these resources together before installation or upgrade and test the restore. Save the current image and wheel versions.
 
 ## Install from PyPI

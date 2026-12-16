@@ -1,7 +1,7 @@
 name: Release importer
 on:
   push:
-    tags: ['testpypi-0.2.0', 'v0.2.0']
+    tags: ['testpypi-0.3.0', 'v0.3.0']
 
 permissions:
   contents: read
@@ -11,12 +11,12 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   publish-test:
-    if: github.ref == 'refs/tags/testpypi-0.2.0'
+    if: github.ref == 'refs/tags/testpypi-0.3.0'
     needs: checks
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/inventree-kicad-library-importer/0.2.0/
+      url: https://test.pypi.org/project/inventree-kicad-library-importer/0.3.0/
     permissions:
       id-token: write
     steps:
@@ -27,14 +27,14 @@ jobs:
       - name: Verify release filenames and record checksums
         run: |
           test "$(ls -1 dist | wc -l)" -eq 2
-          sha256sum dist/inventree_kicad_library_importer-0.2.0-py3-none-any.whl dist/inventree_kicad_library_importer-0.2.0.tar.gz
+          sha256sum dist/inventree_kicad_library_importer-0.3.0-py3-none-any.whl dist/inventree_kicad_library_importer-0.3.0.tar.gz
       - name: Publish to TestPyPI only
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
 
   promote:
-    if: github.ref == 'refs/tags/v0.2.0' && github.repository == 'TargoDove/inventree-kicad-library-importer'
+    if: github.ref == 'refs/tags/v0.3.0' && github.repository == 'TargoDove/inventree-kicad-library-importer'
     needs: checks
     runs-on: ubuntu-latest
     steps:
@@ -43,19 +43,19 @@ jobs:
           mkdir dist
           cd dist
           # Pin the verified TestPyPI files in this reviewed release commit.
-          for name in inventree_kicad_library_importer-0.2.0-py3-none-any.whl inventree_kicad_library_importer-0.2.0.tar.gz; do
-            url=$(curl -fsS --retry 3 https://test.pypi.org/pypi/inventree-kicad-library-importer/0.2.0/json | jq -er --arg name "$name" '.urls[] | select(.filename==$name) | .url')
+          for name in inventree_kicad_library_importer-0.3.0-py3-none-any.whl inventree_kicad_library_importer-0.3.0.tar.gz; do
+            url=$(curl -fsS --retry 3 https://test.pypi.org/pypi/inventree-kicad-library-importer/0.3.0/json | jq -er --arg name "$name" '.urls[] | select(.filename==$name) | .url')
             [[ "$url" == https://test-files.pythonhosted.org/packages/* ]] || exit 1
             curl -fsS --retry 3 "$url" -o "$name"
           done
           [[ "$WHEEL_SHA" =~ ^[a-f0-9]{64}$ && "$SDIST_SHA" =~ ^[a-f0-9]{64}$ ]] || exit 1
-          printf '%s  %s\n' "$WHEEL_SHA" inventree_kicad_library_importer-0.2.0-py3-none-any.whl "$SDIST_SHA" inventree_kicad_library_importer-0.2.0.tar.gz | sha256sum --check -
+          printf '%s  %s\n' "$WHEEL_SHA" inventree_kicad_library_importer-0.3.0-py3-none-any.whl "$SDIST_SHA" inventree_kicad_library_importer-0.3.0.tar.gz | sha256sum --check -
         env:
-          WHEEL_SHA: 125d3d368c99f33e98dd2bb34d755a9dc0d2d07d359f978cbcbd72b0229dd8a7
-          SDIST_SHA: e2ca7e4372a2f6bd92d268ac0dc2c5761d2b8601a93a5422e269678c0310e35b
+          WHEEL_SHA: ""
+          SDIST_SHA: ""
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: verified-0.2.0
+          name: verified-0.3.0
           path: dist/
           if-no-files-found: error
 
@@ -64,13 +64,13 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/inventree-kicad-library-importer/0.2.0/
+      url: https://pypi.org/project/inventree-kicad-library-importer/0.3.0/
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: verified-0.2.0
+          name: verified-0.3.0
           path: dist
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
@@ -82,7 +82,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: verified-0.2.0
+          name: verified-0.3.0
           path: dist
       - name: Verify PyPI and publish release assets
         env:
@@ -91,18 +91,18 @@ jobs:
           cd dist
           sha256sum *.whl *.tar.gz | sort > SHA256SUMS
           for attempt in {1..12}; do
-            if curl -fsS https://pypi.org/pypi/inventree-kicad-library-importer/0.2.0/json | jq -r '.urls[] | .digests.sha256 + "  " + .filename' | sort | diff - SHA256SUMS; then
+            if curl -fsS https://pypi.org/pypi/inventree-kicad-library-importer/0.3.0/json | jq -r '.urls[] | .digests.sha256 + "  " + .filename' | sort | diff - SHA256SUMS; then
               break
             fi
             sleep 10
           done
-          curl -fsS https://pypi.org/pypi/inventree-kicad-library-importer/0.2.0/json | jq -r '.urls[] | .digests.sha256 + "  " + .filename' | sort | diff - SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "InvenTree KiCad Library Importer 0.2.0" *.whl *.tar.gz SHA256SUMS --notes-file - <<'NOTES'
-          Import native KiCad symbols without a schematic. Share mapping profiles, classify mixed libraries and approve proposed changes side by side.
+          curl -fsS https://pypi.org/pypi/inventree-kicad-library-importer/0.3.0/json | jq -r '.urls[] | .digests.sha256 + "  " + .filename' | sort | diff - SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "InvenTree KiCad Library Importer 0.3.0" *.whl *.tar.gz SHA256SUMS --notes-file - <<'NOTES'
+          Review repeat imports with persistent symbol links, per-field baselines and decisions. See [permissions and recovery](https://github.com/TargoDove/inventree-kicad-library-importer/blob/v0.3.0/docs/repeat.md).
 
-          Tested with InvenTree 1.7.6 alone and alongside the KiCad HTTP plugin 2.5.0. Back up your installation first. The importer does not write back to KiCad.
+          Tested with InvenTree 1.7.6 on SQLite and PostgreSQL. Apply migration 0003 for reviewed repeat imports. Back up your installation first. The importer does not write back to KiCad.
 
-          `python -m pip install inventree-kicad-library-importer==0.2.0`
+          `python -m pip install inventree-kicad-library-importer==0.3.0`
 
-          [Installation](https://github.com/TargoDove/inventree-kicad-library-importer/blob/v0.2.0/docs/installation.md) · [Illustrated walkthrough](https://github.com/TargoDove/inventree-kicad-library-importer/blob/v0.2.0/docs/usage_guide.md) · [PyPI](https://pypi.org/project/inventree-kicad-library-importer/0.2.0/)
+          [Installation](https://github.com/TargoDove/inventree-kicad-library-importer/blob/v0.3.0/docs/installation.md) · [Illustrated walkthrough](https://github.com/TargoDove/inventree-kicad-library-importer/blob/v0.3.0/docs/usage_guide.md) · [PyPI](https://pypi.org/project/inventree-kicad-library-importer/0.3.0/)
           NOTES

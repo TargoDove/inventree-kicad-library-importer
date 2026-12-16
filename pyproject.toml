@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "inventree-kicad-library-importer"
-version = "0.2.0"
+version = "0.3.0"
 description = "Review and import parts from native KiCad symbol libraries in InvenTree"
 readme = "PYPI.md"
 license = "MIT"

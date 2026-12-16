@@ -19,8 +19,12 @@ class LibraryImporter(UrlsMixin, AppMixin, UserInterfaceMixin, InvenTreePlugin):
 
     def setup_urls(self):
         from .library_import import LibraryImport
+        from .repeat import RepeatImport
 
-        return [path("import/", LibraryImport.as_view(), name="ikli-import")]
+        return [
+            path("import/", LibraryImport.as_view(), name="ikli-import"),
+            path("repeat/", RepeatImport.as_view(), name="ikli-repeat"),
+        ]
 
     def get_ui_primary_actions(self, request, context, **kwargs):
         """Offer import on the Parts index and individual part categories."""

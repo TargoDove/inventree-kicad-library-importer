@@ -184,6 +184,10 @@ def inspect_row(user, row, *, lock=False):
 
     changed = any(item["current"] != item["proposed"] for item in changes)
     if part.pk and changed:
+        from .models import CatalogueLink
+
+        if CatalogueLink.objects.filter(part=part).exists():
+            raise ValueError("Linked part. Use repeat import review.")
         require(user, Part, "change")
     action = "Create" if not part.pk else "Update" if changed else "Unchanged"
     plan = {
