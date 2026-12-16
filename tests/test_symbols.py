@@ -15,6 +15,8 @@ class SymbolTests(unittest.TestCase):
         self.assertEqual(rows[1]["fields"]["MPN"], "C100N-25V/R")
         self.assertEqual(rows[1]["fields"]["Voltage"], "25 V")
         self.assertEqual(rows[2]["fields"]["Voltage"], "16 V")
+        self.assertIn("Voltage", rows[2]["inherited"])
+        self.assertNotIn("Voltage", rows[1]["inherited"])
         self.assertEqual(rows[1]["fields"]["Footprint"], "Example:SmallCap")
         self.assertTrue(rows[3]["error"])
 

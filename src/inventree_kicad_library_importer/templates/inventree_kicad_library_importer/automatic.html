@@ -13,6 +13,7 @@ function addCondition([field,op,expected] = ['Reference','Equals',''], parent=by
     operator.onchange = () => { value.hidden = operator.value.startsWith('Property '); };
     operator.onchange();
     const remove = element('button','Remove condition');
+    remove.className='secondary';
     remove.onclick = () => {line.remove(); example();};
     line.append(key,operator,value,remove);
     parent.append(line);
@@ -26,6 +27,7 @@ function addGroup(parent, group={mode:'ANY',conditions:[['Reference','Equals',''
     mode.value=group.mode;
     const lines=element('div');
     const add=element('button','Add condition'), nest=element('button','Add subgroup'), remove=element('button','Remove group');
+    remove.className='secondary';
     add.onclick=()=>{addCondition(undefined,lines);example();};
     nest.onclick=()=>{addGroup(lines);example();};
     remove.onclick=()=>{box.remove();example();};
@@ -78,7 +80,7 @@ function loadRules() {
     example();
     byId('saveRules').disabled = !currentProfile();
 }
-byId('condition').onclick = () => addCondition();
+byId('condition').onclick = () => {addCondition();example();};
 byId('saveRules').onclick = async () => {
     const p = currentProfile();
     if (!confirm('Replace shared matching rules for ' + p.name + '?')) return;
@@ -148,9 +150,9 @@ function autoRefresh(filter) {
             } catch(error) {c.problem=error.message; c.state='Invalid';}
         }
     }
-    for (const group of groups.values()) if (group.length>1) for (const c of group) {
-        c.state='Duplicate';
-        c.peers=group.map(x=>x.symbol.name);
+    for (const group of groups.values()) if (group.length>1) {
+        const peers=group.map(x=>x.symbol.name);
+        for(const c of group){c.state='Duplicate';c.peers=peers;}
     }
     for (const c of choices) {
         const {tr,symbol,row,state} = c;
@@ -161,7 +163,7 @@ function autoRefresh(filter) {
         const number = row?.mpn || symbol.fields[cfg?.mpn || 'Manufacturer Part Number'] || '';
         tr.cells[2].textContent = maker;
         tr.cells[3].textContent = number;
-        c.label.textContent = (c.problem || c.result.reason || state)+(c.peers.length?' · '+c.peers.join(' / '):'') + (c.done?' · Reviewed':'');
+        c.label.textContent = (c.problem || c.result.reason || state)+(c.peers.length?' · '+c.peers.slice(0,4).join(' / ')+(c.peers.length>4?' … ('+c.peers.length+')':''):'') + (c.done?' · Reviewed':'');
         c.override.options[0].textContent = c.profile?.configuration.category || 'Use default';
         tr.hidden = !!((c.done && byId('hideDone').checked) || (byId('family').value && c.pick.value!==byId('family').value) ||
             (byId('state').value && state!==byId('state').value) ||
@@ -211,8 +213,9 @@ function reportMatches() {
     download.className='secondary';
     download.onclick=()=>downloadReview({version:2,testing,
         set:currentSet()?.name,setRevision:currentSet()?.revision,
+        duplicateGroups:[...new Set(choices.filter(c=>c.peers.length).map(c=>c.peers))],
         counts:Object.fromEntries(states.map(state=>[state,choices.filter(c=>c.state===state).length])),
-        rows:choices.map(c=>({...reviewDetails(c),manufacturer:c.row?.manufacturer,mpn:c.row?.mpn,problem:c.problem}))});
+        rows:choices.map(c=>({...reviewDetails(c),duplicates:undefined,manufacturer:c.row?.manufacturer,mpn:c.row?.mpn,problem:c.problem}))});
     summary.append(download);
     if (testing) {
         const close=element('button','End rule test');

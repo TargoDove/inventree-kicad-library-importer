@@ -81,7 +81,12 @@ button:enabled:hover { filter:brightness(1.1) }
 strong { color:light-dark(#116448,#73dfb0) }
 fieldset {border:1px solid #8596a6;border-radius:8px;min-width:0;padding:12px;margin:12px 0}
 #conditions fieldset {border-left:4px solid #3483ba}
-#example {white-space:pre-wrap;overflow-wrap:anywhere}
+#rulesPanel {padding-bottom:6px}
+#rulesPanel button {margin:4px 4px 4px 0}
+#rulesPanel fieldset>select {margin-right:10px}
+#rulesPanel legend {font-weight:600}
+#example {padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px;background:light-dark(#edf4fb,#303b4a)}
+#example:empty {display:none}
 #review {overflow-x:auto}
 @media(max-width:650px){input,select,button {max-width:100%} fieldset {padding:5px} #conditions p {display:grid}}
 </style>
@@ -113,10 +118,10 @@ fieldset {border:1px solid #8596a6;border-radius:8px;min-width:0;padding:12px;ma
 <datalist id="sources"></datalist>
 <label>Exclude matches with reason <input id="exclude" maxlength="200" placeholder="Leave empty to classify"></label>
 <div id="conditions"></div>
+<button id="condition">Add condition</button>
 <button id="group">Add group</button>
 <label>Try a symbol <select id="sample"></select></label>
 <p id="example" aria-live="polite"></p>
-<button id="condition">Add condition</button>
 <button id="testRules">Test rules against library</button>
 <button id="saveRules">Save rules for selected profile</button>
 </details>

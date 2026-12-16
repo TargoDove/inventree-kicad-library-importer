@@ -2,6 +2,14 @@
 
 Use a disposable copy first. The tested deployment uses the InvenTree 1.7.6 Docker image, PostgreSQL, Redis, a worker and a static-file proxy. Keep the database, media, configuration, secret key and collected static files persistent. Back up these resources together before installation or upgrade and test the restore. Save the current image and wheel versions.
 
+## Choose a build
+
+The stable commands below install 0.1.0. For the 0.2.0 rehearsal, download the verified wheel from TestPyPI with an explicit index and no dependencies. Confirm the digest against the release workflow before installing in a disposable environment.
+
+```sh
+python -m pip download --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ inventree-kicad-library-importer==0.2.0
+```
+
 ## Install from PyPI
 
 Run this in the Python environment used by each server and worker. For containers, include it in a derived image or startup script.
