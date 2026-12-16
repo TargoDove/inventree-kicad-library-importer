@@ -29,9 +29,16 @@ jobs:
       - run: python -m twine check --strict dist/*
       - name: Install wheel and test isolated InvenTree
         run: |
-          docker run --rm --network none \
+          # InvenTree 1.7.6, also used in the isolated upgrade test.
+          digest=sha256:f41bf1b301a50533a07a9d83450284b19cdde0a3e586e5f8048d0122e5d7521a
+          for registry in docker.io mirror.gcr.io docker.io; do
+            image="$registry/inventree/inventree@$digest"
+            if docker pull "$image"; then break; fi
+            sleep 15
+          done
+          docker run --pull never --rm --network none \
             -v "$PWD/tests:/checks:ro" -v "$PWD/dist:/wheels:ro" \
-            inventree/inventree:1.7.6 sh /checks/container.sh
+            "$image" sh /checks/container.sh
       - name: Preserve the exact tested distributions
         if: github.ref == 'refs/tags/testpypi-0.4.0'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
