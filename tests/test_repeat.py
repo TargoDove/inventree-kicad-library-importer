@@ -422,7 +422,9 @@ class RepeatTests(TestCase):
         self.assertEqual(run()["rows"]["A"]["status"], "Already linked")
         with self.assertRaises(ValueError):
             run(batch, "Repeat", True)
-        self.assertEqual(ReviewEvent.objects.count(), 1)
+        self.assertEqual(
+            ReviewEvent.objects.filter(snapshot__library=self.lib).count(), 1
+        )
 
     def test_guided_requires_new_baseline_consent(self):
         run = self.guided(True)
@@ -431,7 +433,7 @@ class RepeatTests(TestCase):
         batch = {"A": row["token"]}
         with self.assertRaises(ValueError):
             run(batch, "Verified", True)
-        self.assertFalse(SourceEntry.objects.exists())
+        self.assertFalse(SourceEntry.objects.filter(library=self.lib).exists())
         self.assertEqual(run(batch, "Verified", True, True)["writes"], 0)
         self.part.refresh_from_db()
         self.assertEqual(self.part.description, "Local")
@@ -448,7 +450,7 @@ class RepeatTests(TestCase):
         self.assertEqual(run()["rows"]["A"]["status"], "Blocked")
         with self.assertRaises(ValueError):
             run({"A": token}, "Verified", True)
-        self.assertFalse(SourceEntry.objects.exists())
+        self.assertFalse(SourceEntry.objects.filter(library=self.lib).exists())
 
     def test_guided_permission(self):
         run = self.guided()
