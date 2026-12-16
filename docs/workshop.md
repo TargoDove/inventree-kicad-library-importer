@@ -23,4 +23,4 @@ Use a disposable catalogue with the [example setup](../examples/README.md). Inst
 
 Use **Add group** to combine ALL and ANY up to four levels. Missing fields fail comparisons, including negative comparisons. **Property exists** includes empty strings. **Property has a value** excludes blank strings. Property names are exact and comparison values ignore case. The highest priority assignment wins. An equal priority tie needs review. Use distinct categories and mappings for each profile and reuse profiles across sets. Regular expressions are deferred until evaluation time can be bounded.
 
-Review changes against your authoritative source. For historical ownership and catalogue aliases, use [repeat review](repeat.md) on the 0.3.0. Neither route writes back to CAD.
+Review changes against your authoritative source. For historical ownership and catalogue aliases, use [repeat review](repeat.md) on 0.3.0 or later. Neither route writes back to CAD.

@@ -66,6 +66,7 @@ for doc in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/*.
             assert doc.name != "PYPI.md", "PyPI links must be absolute"
             path, _, anchor = url.partition("#")
             target = (doc.parent / path).resolve() if path else doc.resolve()
+            assert target.is_relative_to(ROOT) and target.is_file(), (doc, url)
             if anchor:
                 headings = re.findall(
                     r"^#+ (.+)$", target.read_text(encoding="utf8"), re.M
@@ -74,7 +75,6 @@ for doc in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/*.
                     re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
                     for title in headings
                 }, (doc, url)
-            assert target.is_relative_to(ROOT) and target.is_file(), (doc, url)
             if target.suffix == ".png":
                 assert target.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 print(f"Verified {wheel.name}, {source.name} and local documentation links")
