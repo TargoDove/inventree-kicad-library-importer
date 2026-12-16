@@ -51,8 +51,8 @@ jobs:
           [[ "$WHEEL_SHA" =~ ^[a-f0-9]{64}$ && "$SDIST_SHA" =~ ^[a-f0-9]{64}$ ]] || exit 1
           printf '%s  %s\n' "$WHEEL_SHA" inventree_kicad_library_importer-0.3.0-py3-none-any.whl "$SDIST_SHA" inventree_kicad_library_importer-0.3.0.tar.gz | sha256sum --check -
         env:
-          WHEEL_SHA: ""
-          SDIST_SHA: ""
+          WHEEL_SHA: 109ba65a78388656de080c8c39fe313dc44a3c98654b03e6b26d13eb7a58c23c
+          SDIST_SHA: 8bff56dce108e3f378bbf58745ea4253e038e487221d1f14bd17dcaaf614f688
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-0.3.0

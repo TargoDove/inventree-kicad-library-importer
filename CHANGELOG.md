@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 · Unreleased
+## 0.3.0
 
 - Track source libraries, revisions, reviewed identities and variant footprints.
 - Compare separate baselines and resolve one shared target at a time with retry-safe receipts.

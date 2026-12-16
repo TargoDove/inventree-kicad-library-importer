@@ -9,20 +9,20 @@ Use a disposable copy first. The tested deployment uses the InvenTree 1.7.6 Dock
 Run this in the Python environment used by each server and worker. For containers, include it in a derived image or startup script.
 
 ```sh
-python -m pip install inventree-kicad-library-importer==0.2.0
+python -m pip install inventree-kicad-library-importer==0.3.0
 python -m pip show inventree-kicad-library-importer
 ```
 
-Confirm version 0.2.0, then continue with **Configure InvenTree** below.
+Confirm version 0.3.0, then continue with **Configure InvenTree** below.
 
 ## Offline alternative
 
-Download the wheel from the [GitHub release](https://github.com/TargoDove/inventree-kicad-library-importer/releases/tag/v0.2.0) and verify its SHA-256 digest or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack.
+Download the wheel from the [GitHub release](https://github.com/TargoDove/inventree-kicad-library-importer/releases/tag/v0.3.0) and verify its SHA-256 digest or [build it](development.md). Use the Python environment that runs InvenTree on **every server and worker**. The importer uses the host's Django and REST framework. Do not install a second Django stack.
 
 In the test stack the wheel directory was mounted read-only at `/wheels` (any accessible directory works). Run before starting each process, or include this installation in your derived image.
 
 ```sh
-python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.2.0-py3-none-any.whl
+python -m pip install --no-index /wheels/inventree_kicad_library_importer-0.3.0-py3-none-any.whl
 ```
 
 ## Configure InvenTree
@@ -57,6 +57,10 @@ Export version 1 JSON from experimental builds before switching. Recreate matchi
 Before upgrading export profiles, take a fresh backup, pin the new wheel on all processes and repeat activation checks, migrations, static collection and the sample. There is no earlier standalone release to upgrade from yet.
 
 To roll back a failed schema change, stop writes and restore the matching backup, image and assets together. Restoring the database reverses subsequent catalogue changes too. For removal export profiles, deactivate, remove the package from persistent deployment instructions and all Python environments, then restart. Disabling the plugin does not undo part imports. The plugin does not drop its tables on uninstall. Preserve them for reuse and avoid manual SQL cleanup.
+
+## Upgrade from 0.2.0 to 0.3.0
+
+Back up the database, media and configuration. Rehearse on a copy. Stop writers, install 0.3.0 on every process and run Django migrations with plugin apps enabled. Confirm 0003_repeat_import is applied, refresh static assets and restart. Verify existing sets and permissions before starting [repeat review](repeat.md). Migration creates empty history tables. To roll back, restore the matching backup and previous image together.
 
 ## Upgrade from 0.1.0 to 0.2.0
 
